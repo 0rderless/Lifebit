@@ -6,6 +6,8 @@
 <meta name="theme-color" content="#c4374b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="LifeBit">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="180x180" href="./apple-touch-icon.png">
 <meta name="format-detection" content="telephone=no,date=no,address=no,email=no,url=no">
 <title>LifeBit</title>
 <style>
@@ -100,6 +102,32 @@ header button{color:#fff}header button:focus-visible,nav button:focus-visible{ou
 #screenNav button:focus-visible{outline-color:var(--accent)}
 .status-pill{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:12px 16px;padding:12px 14px;border-radius:12px;background:var(--tint);color:var(--brand);font-size:14px}
 .status-pill strong{font-size:16px}
+/* Journal and controls share a restrained, high-contrast colour system. */
+:root{--ink:#19283c;--muted:#53647b;--brand:#1c507a;--coral:#b82f46;--accent:#8ed470;--line:#e0e7f0;--tint:#edf4fc}
+header{background:linear-gradient(110deg,#a6243c,#c73d53);box-shadow:0 1px 0 #73172a45}
+.logo{letter-spacing:-1px}
+.logo .icon{border-radius:9px}
+#profile{background:#fcfdff}
+.avatar{background:linear-gradient(150deg,#f5faff,#dbe8f8);box-shadow:inset 0 0 0 1px #cddcee}
+.balance{background:#eef6ed;color:#245539;box-shadow:inset 0 0 0 1px #dcead9}
+.chapter{background:#f1f5fa}
+#journal{background:linear-gradient(#fff,#fafbfd)}
+.year{position:relative;padding-inline-start:17px}
+.year:before{content:"";position:absolute;left:1px;top:19px;width:6px;height:6px;border-radius:50%;background:var(--coral)}
+.year p{color:#293b50}
+footer nav,#screenNav{background:linear-gradient(110deg,#1c4165,#1e527b)}
+nav .age{box-shadow:0 4px 12px #14334952,inset 0 1px 1px #d8facc}
+.sheet-head{background:#f0f5fb}
+.section{background:#eaf0f7}
+.row{transition:background .15s}
+.row:active{background:var(--tint);filter:none}
+.intro .big{box-shadow:inset 0 0 0 1px #d7e4f4}
+.sheet:has(#newLifeForm){max-width:520px}
+#newLifeForm .form-grid{display:grid;grid-template-columns:1fr 1fr;column-gap:12px}
+#newLifeForm .form-grid>div{min-width:0}
+#newLifeForm .primary{margin-top:4px}
+#originDetail{font-size:13px;line-height:1.45;color:var(--muted);margin:-7px 0 14px}
+#overlay[data-layout="screen"] #sheetBody>.intro{background:linear-gradient(#f8faff,#fff)}
 </style>
 </head>
 <body>
@@ -203,15 +231,29 @@ function gameIcon(name, extraClass=''){
 const names=['Alex Morgan','Jamie Bennett','Taylor Clarke','Jordan Brooks','Riley Wilson','Sam Rivers','Casey Parker'];
 const countries={'United Kingdom':'London','United States':'New York','Canada':'Toronto','Australia':'Sydney','France':'Paris','Japan':'Tokyo','Brazil':'Rio de Janeiro','India':'Mumbai'};
 const skillNames=['Acting','Singing','Guitar','Music Production','Modelling','Sport','Public Speaking','Spaceflight','Crime','Performance','Dealing','Racing','Filmmaking'];
-function fresh(name='Alex Morgan',country='United Kingdom',gender='Male',age=18){
-return {version:2,name,country,city:countries[country],gender,age,alive:true,generation:1,money:age>=18?1850:0,stats:{Happiness:85,Health:94,Smarts:76,Looks:81},school:age>=18?'Secondary school graduate':'Not enrolled',degree:null,education:null,job:null,skills:{},people:[{name:'Sarah Morgan',role:'Mother',age:35+age,bond:92},{name:'David Morgan',role:'Father',age:37+age,bond:88}],assets:[],investments:[],businesses:[],used:{},log:[{age,lines:age>=18?['I graduated from secondary school in '+countries[country]+'.','My parents gave me £1,850 to get started. My whole life is ahead of me.']:['I was born in '+countries[country]+', '+country+'.','My mother is Sarah, a nurse. My father is David, a teacher.']}],achievements:[],fame:0,socialFollowers:0,prison:0,record:false,royal:false,mode:null,magic:0,coven:false,spells:[],ribbon:'',gang:null,rivals:[{name:'Iron Vipers',power:45,members:18,territory:3},{name:'Night Ravens',power:65,members:26,territory:5},{name:'Red Kings',power:85,members:40,territory:8}],gangWar:null,military:{readiness:45,troops:1000,victories:0,territories:[]},campaign:null,creator:{youtube:{followers:0,posts:0,views:0},stream:{followers:0,posts:0,views:0}},killer:{count:0,heat:0},police:{cases:0,solved:0,evidence:0,caseOpen:false},guard:{security:70,incidents:0},deathReason:''};
+function fresh(name='Alex Morgan',country='United Kingdom',gender='Male',age=1,background='Ordinary',surname=lastName(name)){
+const life={version:2,name,country,city:countries[country],gender,age,alive:true,generation:1,money:age>=18?1850:0,stats:{Happiness:85,Health:94,Smarts:76,Looks:81},school:age>=18?'Secondary school graduate':'Not enrolled',degree:null,education:null,job:null,skills:{},people:[{name:'Sarah Morgan',role:'Mother',age:35+age,bond:92},{name:'David Morgan',role:'Father',age:37+age,bond:88}],assets:[],investments:[],businesses:[],used:{},log:[{age,lines:age>=18?['I graduated from secondary school in '+countries[country]+'.','My parents gave me £1,850 to get started. My whole life is ahead of me.']:['I was born in '+countries[country]+', '+country+'.','My mother is Sarah, a nurse. My father is David, a teacher.']}],achievements:[],fame:0,socialFollowers:0,prison:0,record:false,royal:false,mode:null,magic:0,coven:false,spells:[],ribbon:'',gang:null,rivals:[{name:'Iron Vipers',power:45,members:18,territory:3},{name:'Night Ravens',power:65,members:26,territory:5},{name:'Red Kings',power:85,members:40,territory:8}],gangWar:null,military:{readiness:45,troops:1000,victories:0,territories:[]},campaign:null,creator:{youtube:{followers:0,posts:0,views:0},stream:{followers:0,posts:0,views:0}},killer:{count:0,heat:0},police:{cases:0,solved:0,evidence:0,caseOpen:false},guard:{security:70,incidents:0},deathReason:''};
+life.background=background;
+life.progress=lifeProgress();
+life.royal=background==='Royal';
+life.people[0].name='Sarah '+surname;
+life.people[1].name='David '+surname;
+if(age<18){
+  life.school=age>=12?'Secondary school student':age>=6?'Primary school student':'Not enrolled';
+  life.people.push({name:'Robin '+surname,role:'Sibling',age:age+3,bond:72});
+  life.log=[{age,lines:['I live in '+life.city+', '+country+'.',
+    'My parents are '+life.people[0].name+' and '+life.people[1].name+'. My older sibling is '+life.people[2].name+'.',
+    backgrounds[background].description]}];
+  life.stats.Smarts=background==='Royal'?64:background==='Wealthy'?60:background==='Struggling'?50:55;
+}
+return life;
 }
 let state;
 try{let saved=JSON.parse(localStorage.getItem(key));if(saved&&saved.version===2&&Array.isArray(saved.log))state=saved}catch{}
-if(!state)state=fresh();
+
 let handlers={},handlerId=0,backView=null,eventOpen=false,toastTimer,returnFocus;
 let activeScreen=null;
-const screenTitles={occupation:['Occupation','School'],assets:['Assets'],relationships:['Relationships'],activities:['Activities']};
+const screenTitles={occupation:['Occupation','School','Early years','School life'],assets:['Assets'],relationships:['Relationships'],activities:['Activities']};
 function openScreen(name){
   if(eventOpen)return;
   if(name==='journal'){close();return}
@@ -237,14 +279,14 @@ function award(name){if(!state.achievements.includes(name)){state.achievements.p
 function latest(){requestAnimationFrame(()=>$('journal').scrollTop=$('journal').scrollHeight)}
 function render(){const face=!state.alive?'memory':state.age<5?'baby':state.age<13?'person':state.gender==='Female'?(state.age>65?'person':'person'):(state.age>65?'person':'person');$('profile').innerHTML='<div class="avatar">'+gameIcon(face)+'</div><div class="identity"><h1>'+safe(state.name)+(state.royal?' '+gameIcon('crown'):'')+'</h1><p>'+safe(state.alive?(state.prison?'Prisoner':state.job?.title||state.school):'A life remembered')+' · '+state.age+' '+(state.age===1?'year':'years')+'<br>'+safe(state.city)+', '+safe(state.country)+'</p></div><div class="balance"><b>'+cash(state.money)+'</b><small>BANK BALANCE</small></div>';$('journal').innerHTML=state.log.map(y=>'<article class="year"><h3>Age: '+y.age+' '+(y.age===1?'year':'years')+'</h3>'+y.lines.map(t=>'<p>'+safe(t.replace(/^\p{Extended_Pictographic}\uFE0F?\s*/u,''))+'</p>').join('')+'</article>').join('');$('stats').innerHTML=Object.entries(state.stats).map(([k,v])=>'<div class="stat"><span>'+safe(k)+'</span><div class="track"><div class="fill" style="width:'+clamp(v)+'%;background:'+(v<30?'#b84950':v<60?'#9f6a1a':'#35867a')+'"></div></div><b>'+v+'%</b></div>').join('');$('occupationLabel').textContent=state.age<18?'Education':'Occupation';persist();latest()}
 function show(title,build,parent=null){if($('overlay').hidden)returnFocus=document.activeElement;handlers={};handlerId=0;backView=syncScreen(title)?null:parent;$('sheetTitle').textContent=title;$('sheetBody').innerHTML=build();$('overlay').hidden=false;$('sheetBody').scrollTop=0;document.querySelector('[data-menu="back"]').style.visibility=backView?'visible':'hidden';$('game').inert=true;const closeButton=document.querySelector('[data-menu="close"]');if(!eventOpen)closeButton.focus?.({preventScroll:true});else $('sheetBody').querySelector?.('button')?.focus({preventScroll:true})}
-function close(){if(eventOpen){notify('Choose what happens next first.');return}activeScreen=null;$('overlay').hidden=true;$('game').inert=false;handlers={};backView=null;returnFocus?.focus?.({preventScroll:true});returnFocus=null}
+function close(){if(state.awaitingName){notify('Choose your character to start.');return}if(eventOpen){notify('Choose what happens next first.');return}activeScreen=null;$('overlay').hidden=true;$('game').inert=false;handlers={};backView=null;returnFocus?.focus?.({preventScroll:true});returnFocus=null}
 function button(icon,title,description,fn){let id=++handlerId;handlers[id]=fn;return '<button class="row" data-action="'+id+'"><span class="ico">'+gameIcon(icon)+'</span><span class="text"><b>'+safe(title)+'</b><small>'+safe(description)+'</small></span>'+gameIcon('next','chev')+'</button>'}
 function choice(title,fn){let id=++handlerId;handlers[id]=fn;return '<button class="choice" data-action="'+id+'">'+safe(title)+'</button>'}
 const section=t=>'<div class="section">'+safe(t)+'</div>';
 const intro=(icon,title,text)=>'<div class="intro"><span class="big">'+icon+'</span><h3>'+safe(title)+'</h3>'+safe(text)+'</div>';
 const empty=t=>'<div class="empty">'+safe(t)+'</div>';
 const meter=(title,n)=>'<div class="meter"><p>'+safe(title)+'<b>'+n+'%</b></p><div class="track"><div class="fill" style="width:'+clamp(n)+'%"></div></div></div>';
-function living(){if(!state.alive){obituary();return false}if(eventOpen){notify('Finish your current choice first.');return false}return true}
+function living(){if(state.awaitingName){newLife();return false}if(!state.alive){obituary();return false}if(eventOpen){notify('Finish your current choice first.');return false}return true}
 function adult(age=18){if(state.age<age){notify('Available from age '+age+'.');return false}return true}
 function afford(n){if(state.money<n){notify('You need '+cash(n)+'.');return false}return true}
 function free(){if(!living())return false;if(state.prison){prison();return false}return true}
@@ -258,9 +300,18 @@ function ageUp(){
 if(!living())return;state.age++;state.used={};log(state.age===1?'I celebrated my first birthday.':'I turned '+state.age+' years old.');alter({Happiness:random(-4,2),Health:state.age>65?-random(1,4):random(-2,2)});
 if(state.prison){state.prison--;log('I served another year in prison.');if(!state.prison)log('I was released from prison. A new beginning awaits.')}
 else if(state.job){let pay=state.job.pay;if(state.job.id==='youtuber')pay+=Math.round(state.creator.youtube.followers*1.4);if(state.job.id==='streamer')pay+=Math.round(state.creator.stream.followers*1.7);const takeHome=Math.round(pay*.58);state.money+=takeHome;state.job.years++;log('I earned '+cash(pay)+' as a '+state.job.title+'. After tax and living costs I kept '+cash(takeHome)+'.');if(state.job.years%4===0){state.job.pay=Math.round(state.job.pay*1.12);log('I earned a pay rise.')}}
-if(state.royal&&!state.prison){state.money+=150000;log('I received £150,000 in royal income.')}
+if(state.age<18){
+  const allowance=backgrounds[state.background].allowance;
+  state.money+=allowance;
+  log('My family gave me '+cash(allowance)+' in pocket money.');
+}
+if(state.royal&&state.age>=18&&!state.prison){state.money+=150000;log('I received £150,000 in royal income.')}
 if(state.age>=6&&state.age<18){state.school=state.age<12?'Primary school student':'Secondary school student';log('I completed another school year.')}
-if(state.age===18){state.school='Secondary school graduate';award('School’s Out')}
+if(state.age===18){
+  state.school='Secondary school graduate';award('School’s Out');
+  const gift=backgrounds[state.background].gift;
+  state.money+=gift;log('My family gave me '+cash(gift)+' to help me get started.');
+}
 if(state.education){state.education.left--;if(state.education.left===0){state.degree=state.education.name;state.school=state.degree+' graduate';state.education=null;log('I graduated in '+state.degree+'.');award('Graduate')}else log('I have '+state.education.left+' years of '+state.education.name+' left.')}
 for(const person of state.people){person.age++;person.bond=clamp(person.bond-random(0,3))}
 state.people=state.people.filter(p=>{const died=p.role==='Pet'?p.age>18&&Math.random()<.3:p.age>88&&Math.random()<.08;if(died){log(p.name+' passed away. I will cherish our memories.');alter({Happiness:-10})}return !died});
@@ -271,26 +322,44 @@ if(state.gang){state.gang.heat=clamp(state.gang.heat-12);if(state.job?.id==='gan
 state.killer.heat=clamp(state.killer.heat-8);if(state.job?.id==='serial-killer'&&Math.random()<state.killer.heat/180){arrest(25,'a series of murders');return}
 if(worth()>=1000000)award('Millionaire');if(state.age>=65)award('Golden Years');if(state.age>=100)award('Centenarian');
 if(state.stats.Health<=0||(state.mode!=='Vampire'&&(state.age>115||(state.age>78&&Math.random()<(state.age-78)/240)))){die('natural causes');return}
-render();if(state.age>=6&&!state.prison&&!state.gangWar&&!state.campaign&&Math.random()<.45)annualEvent();
+if(state.job?.id==='special-5'&&Math.random()<.32){
+  state.progress.sport.injured=true;
+  log('I picked up an injury in training. I need to decide whether to play the final.');
+}
+render();
+if(!state.prison&&!state.gangWar&&!state.campaign){
+  const episode=nextLifeStory();
+  if(episode)showLifeStory(episode);
+  else if(state.age>=8&&Math.random()<.35)annualEvent();
+}
 }
 const events=[['money','Lost wallet','You find a wallet containing £120 and the owner’s address.',[['Return it','I returned a lost wallet.',{Happiness:8},0],['Keep the cash','I kept the money from a lost wallet.',{Happiness:-2},120],['Leave it','I left a lost wallet where I found it.',{},0]]],['spark','An invitation','A friend invites you to a party. What will you do?',[['Go and celebrate','I had a great time at a friend’s party.',{Happiness:9},0],['Stay home and read','I stayed home with a good book.',{Smarts:5},0],['Call them instead','I had a lovely conversation with a friend.',{Happiness:5},0]]],['spark','A bright idea','You think of an app that might make everyday life easier.',[['Build a prototype','I built a prototype of my app idea.',{Smarts:7},0],['Share the idea','I discussed my idea with a friend.',{Happiness:5},0],['Save it for later','I wrote down an interesting idea.',{Smarts:2},0]]],['cloud','A difficult day','Everything seems to be going wrong. How do you respond?',[['Take a walk','I cleared my head with a long walk.',{Health:4,Happiness:5},0],['Talk to family','I opened up to my family.',{Happiness:8},0],['Learn something','I focused on learning a new skill.',{Smarts:5},0]]]];
 function annualEvent(){const e=pick(events);eventOpen=true;show('Life happens',()=>intro(e[0],e[1],e[2])+e[3].map(c=>choice(c[0],()=>{eventOpen=false;log(c[1]);alter(c[2]);state.money+=c[3];close();render()})).join(''))}
-function menu(){show('LifeBit',()=>intro('world','One life. Endless possibilities.','Choose your path. Write your story.')+button('baby','New life','Start from birth or age 18',newLife)+button('edit','Character editor','Change your name and attributes',editor)+button('trophy','Achievements',state.achievements.length+' unlocked',achievements)+button('target','Life challenges','Goals for your current life',challenges)+button('chart','Life summary','Wealth, milestones and legacy',summary)+button('download','Export save','Download your progress',exportSave)+button('upload','Import save','Restore a LifeBit save',importSave)+button('info','About','An independent life simulator',()=>show('About LifeBit',()=>intro('leaf','LifeBit','An independent, fictional life simulator. Not affiliated with BitLife or Candywriter. All careers and activities are free. Progress is saved in this browser.'),menu)))}
-function newLife(){show('Start a new life',()=>intro('baby','Your next chapter','This replaces your current life. Export your save first if you want to keep it.')+'<form class="form" id="newLifeForm"><label for="newName">Name</label><input id="newName" maxlength="40" required value="'+pick(names)+'"><label for="newGender">Gender</label><select id="newGender"><option>Male</option><option>Female</option><option>Non-binary</option></select><label for="newCountry">Country</label><select id="newCountry">'+Object.keys(countries).map(c=>'<option>'+c+'</option>').join('')+'</select><label for="newAge">Starting age</label><select id="newAge"><option value="0">Birth</option><option value="18">18 years old</option></select><button class="primary">Begin my life</button></form>',menu)}
+function menu(){show('LifeBit',()=>intro('world','One life. Endless possibilities.','Choose your path. Write your story.')+button('baby','New life','Choose your name and family · age 1',newLife)+button('edit','Character editor','Change your name and attributes',editor)+button('trophy','Achievements',state.achievements.length+' unlocked',achievements)+button('target','Life challenges','Goals for your current life',challenges)+button('chart','Life summary','Wealth, milestones and legacy',summary)+button('download','Export save','Download your progress',exportSave)+button('upload','Import save','Restore a LifeBit save',importSave)+button('info','About','An independent life simulator',()=>show('About LifeBit',()=>intro('leaf','LifeBit','An independent, fictional life simulator. Not affiliated with BitLife or Candywriter. All careers and activities are free. Progress is saved in this browser.'),menu)))}
+function newLife(){
+  show('Start a new life',()=>intro('baby','Your life starts at age 1',
+    state.awaitingName?'Choose who you are and the family you grow up in.':'This replaces your current life. You can export it first.')+
+    '<form class="form" id="newLifeForm"><div class="form-grid"><div><label for="newFirst">First name</label><input id="newFirst" maxlength="24" required placeholder="Alex" autocomplete="off"></div>'+
+    '<div><label for="newLast">Last name</label><input id="newLast" maxlength="28" required placeholder="Morgan" autocomplete="off"></div></div>'+
+    '<label for="newGender">Gender</label><select id="newGender"><option>Male</option><option>Female</option><option>Non-binary</option></select>'+
+    '<label for="newCountry">Country</label><select id="newCountry">'+Object.keys(countries).map(country=>'<option>'+country+'</option>').join('')+'</select>'+
+    '<label for="newBackground">Family background</label><select id="newBackground">'+['Ordinary','Royal','Wealthy','Struggling'].map(name=>'<option>'+name+'</option>').join('')+'</select>'+
+    '<p id="originDetail">'+backgrounds.Ordinary.description+'</p><button class="primary">Begin at age 1</button></form>',state.awaitingName?null:menu);
+}
 function editor(){show('Character editor',()=>'<form class="form" id="editorForm"><label for="editName">Name</label><input id="editName" maxlength="40" required value="'+safe(state.name)+'">'+Object.entries(state.stats).map(([k,v])=>'<label for="edit'+k+'">'+k+'</label><input id="edit'+k+'" type="range" min="0" max="100" value="'+v+'">').join('')+'<button class="primary">Save character</button></form>',menu)}
-const milestones=['School’s Out','Graduate','First Paycheque','Millionaire','Golden Years','Centenarian','Wedding Bells','Proud Parent','Homeowner','Star Power','Business Owner','Master of Magic','Freedom','A New Generation','Gang Member','Gang Leader','Gang War Victor','War General','Conqueror','Creator Award','Case Closed'];
+const milestones=['School’s Out','Graduate','First Paycheque','Millionaire','Golden Years','Centenarian','Wedding Bells','Proud Parent','Homeowner','Star Power','Business Owner','Master of Magic','Freedom','A New Generation','Gang Member','Gang Leader','Gang War Victor','War General','Conqueror','Creator Award','Case Closed','Scholarship Winner','School Champion','Season Champion'];
 function achievements(){show('Achievements',()=>intro('trophy',state.achievements.length+' milestones','Keep living to discover every achievement.')+milestones.map(a=>button(state.achievements.includes(a)?'trophy':'lock',a,state.achievements.includes(a)?'Unlocked':'Not yet unlocked',()=>notify(a))).join(''),menu)}
 function challenges(){const groups=[['From the ground up',[['Get a job',!!state.job],['Own a property',state.assets.some(a=>a.kind==='Property')],['Become a millionaire',worth()>=1000000]]],['A life full of love',[['Get married',state.people.some(p=>p.role==='Spouse')],['Have three children',state.people.filter(p=>p.role==='Child').length>=3],['Reach 90% happiness',state.stats.Happiness>=90]]],['Build an empire',[['Lead a gang',state.gang?.rank==='Leader'],['Win a gang war',state.achievements.includes('Gang War Victor')],['Control five territories',(state.gang?.territory||0)>=5]]]];show('Life challenges',()=>groups.map(([name,items])=>section(name)+items.map(([t,done])=>button(done?'check':'square',t,done?'Completed':'In progress',()=>notify(done?'Completed':'Keep going'))).join('')).join(''),menu)}
 function summary(){show('Life summary',()=>intro('book',state.name,state.age+' years old · Generation '+state.generation)+button('money','Net worth',cash(worth()),assets)+button('case',state.job?.title||'No occupation',state.degree||state.school,occupation)+button('people','Relationships',state.people.length+' people and pets',relationships)+button('spark','Fame',state.fame+'%',fame)+button('trophy','Achievements',state.achievements.length+' milestones',achievements),menu)}
 const jobs=[['Barista',21000],['Retail Assistant',23000],['Delivery Driver',26000],['Carpenter',32000],['Chef',38000],['Writer',42000],['Software Developer',62000,'Computer Science'],['Teacher',37000,'Education'],['Nurse',40000,'Nursing'],['Accountant',51000,'Finance'],['Engineer',59000,'Engineering'],['Lawyer',92000,'Law School'],['Doctor',125000,'Medical School'],['Veterinarian',68000,'Veterinary School'],['Airline Pilot',95000,'Flight School'],['Executive',115000,'Business School']];
 const careers=[['video','Actor',65000,'Acting'],['music','Singer',60000,'Singing'],['music','Musician',55000,'Guitar'],['music','Music Producer',70000,'Music Production'],['camera','Model',60000,'Modelling'],['sport','Professional Athlete',150000,'Sport'],['vote','Politician',80000,'Public Speaking'],['rocket','Astronaut',100000,'Spaceflight'],['hat','Mafia Associate',45000,'Crime'],['mask','Street Hustler',22000,'Performance'],['medical','Cartel Dealer',65000,'Dealing'],['car','Racing Driver',120000,'Racing'],['video','Movie Director',90000,'Filmmaking']];
-function occupation(){if(!free())return;show(state.age<18?'School':'Occupation',()=>(state.job?intro('case',state.job.title,cash(state.job.pay)+' base salary · '+state.job.years+' years in role')+button('list','Job activities','Manage your current occupation',jobActivities)+button('chart','Work harder','Improve performance and earn a raise',()=>{if(action('I worked especially hard.',{Smarts:2,Happiness:-2},0,'work')){state.job.pay=Math.round(state.job.pay*1.04);state.job.performance=clamp(state.job.performance+8);render();occupation()}})+button('exit','Resign','Leave your current occupation',()=>{if(action('I resigned from my job.')){state.job=null;render();occupation()}}):'')+section('YOUR NEXT MOVE')+button('school','Education',state.education?state.education.name:state.school,education)+button('case','Full-time jobs','Ordinary careers and professional work',jobListings)+button('clock','Part-time and freelance','Earn money from gigs',gigs)+button('spark','Special careers','Entertainment, crime, leadership and more',specialCareers)+button('building','Businesses','Start and manage a venture',businesses)+button('trophy','Military','Enlist or become a War General',military)+button('person','Retire','Available from age 60',()=>{if(adult(60))takeJob('retired','Retiree',Math.round((state.job?.pay||15000)*.35))}),menu)}
+function occupation(){if(!free())return;if(state.age<18){youthMenu();return}show(state.age<18?'School':'Occupation',()=>(state.job?intro('case',state.job.title,cash(state.job.pay)+' base salary · '+state.job.years+' years in role')+button('list','Job activities','Manage your current occupation',jobActivities)+button('chart','Work harder','Improve performance and earn a raise',()=>{if(action('I worked especially hard.',{Smarts:2,Happiness:-2},0,'work')){state.job.pay=Math.round(state.job.pay*1.04);state.job.performance=clamp(state.job.performance+8);render();occupation()}})+button('exit','Resign','Leave your current occupation',()=>{if(action('I resigned from my job.')){state.job=null;render();occupation()}}):'')+section('YOUR NEXT MOVE')+button('school','Education',state.education?state.education.name:state.school,education)+button('case','Full-time jobs','Ordinary careers and professional work',jobListings)+button('clock','Part-time and freelance','Earn money from gigs',gigs)+button('spark','Special careers','Entertainment, crime, leadership and more',specialCareers)+button('building','Businesses','Start and manage a venture',businesses)+button('trophy','Military','Enlist or become a War General',military)+button('person','Retire','Available from age 60',()=>{if(adult(60))takeJob('retired','Retiree',Math.round((state.job?.pay||15000)*.35))}),menu)}
 function jobListings(){show('Job listings',()=>jobs.map((j,i)=>button('case',j[0],cash(j[1])+'/year · '+(j[2]||'No degree required'),()=>{if(j[2]&&state.degree!==j[2]){notify('Requires '+j[2]+'.');return}takeJob('job-'+i,j[0],j[1])})).join('')+button('car','Police Officer','£34,000/year · no criminal record',()=>joinPublicJob('police'))+button('lock','Prison Guard','£32,000/year · no criminal record',()=>joinPublicJob('guard')),occupation)}
 function specialCareers(){show('Special careers',()=>section('NEW OCCUPATIONS')+button('hat','Gang Leader','Join a gang and rise to leadership',gangs)+button('trophy','War General','Command an army and attack countries',military)+button('play','YouTuber','Build a channel and earn from videos',()=>creatorMenu('youtube'))+button('controller','Streamer','Go live and grow your audience',()=>creatorMenu('stream'))+button('hat','Serial Killer','A criminal path with severe consequences',killerMenu)+button('lock','Prison Guard','Manage prison security and incidents',guardMenu)+button('car','Police Officer','Patrol, investigate and solve cases',policeMenu)+section('MORE CAREERS')+careers.map((c,i)=>button(c[0],c[1],c[3]+' skill '+(state.skills[c[3]]||0)+'%',()=>career(i))).join(''),occupation)}
 function jobActivities(){let id=state.job?.id;if(id==='gang-leader'||id==='gang-member')return gangs();if(id==='general'||id==='soldier'||id==='officer')return military();if(id==='youtuber')return creatorMenu('youtube');if(id==='streamer')return creatorMenu('stream');if(id==='serial-killer')return killerMenu();if(id==='police')return policeMenu();if(id==='guard')return guardMenu();if(id?.startsWith('special-'))return career(Number(id.split('-')[1]));show('At work',()=>activity('case','Focus on the job','Improve your performance','I focused on doing my job well.',{Smarts:3},0,'focus-work',18)+button('people','Meet a coworker','Build a workplace friendship',()=>meet('Coworker')),occupation)}
-function education(){const courses=state.age<18?[['Study harder',0,0],['Join a school club',0,0],['Join school sports',0,0]]:[['Computer Science',12000,4],['Education',9000,4],['Nursing',9000,4],['Finance',12000,4],['Engineering',12000,4],['Arts',9000,4],['Community College',3000,2],['Law School',25000,3],['Medical School',40000,4],['Business School',22000,2],['Veterinary School',28000,4],['Flight School',15000,2]];show('Education',()=>intro('school',state.education?state.education.name:state.school,state.education?state.education.left+' years until graduation.':'Learn something that changes your future.')+courses.map((c,i)=>button('book',c[0],c[2]?cash(c[1])+' tuition · '+c[2]+' years':'Improve skills and friendships',()=>{if(!free()||!adult(6))return;if(!c[2]){action('I '+c[0].toLowerCase()+'.',i===0?{Smarts:7}:i===1?{Happiness:6}:{Health:6},0,'school-'+i);return}if(state.education){notify('Finish your current studies first.');return}if(['Law School','Medical School','Business School','Veterinary School'].includes(c[0])&&!state.degree){notify('An undergraduate qualification is required.');return}if(state.stats.Smarts<50){notify('Improve your smarts to 50%.');return}if(action('I enrolled in '+c[0]+'.',{},c[1])){state.education={name:c[0],left:c[2]};state.school=c[0]+' student';render();education()}})).join('')+button('people','Classmates','Meet someone at school',()=>meet('Classmate'))+button('school','Drop out','Leave your current education',()=>{if(!state.education&&state.age>=18){notify('You are not studying.');return}if(action('I dropped out of school.',{Happiness:-5})){state.education=null;state.school='School dropout';render();education()}}),occupation)}
+function education(){if(state.age<18){youthMenu();return}const courses=[['Computer Science',12000,4],['Education',9000,4],['Nursing',9000,4],['Finance',12000,4],['Engineering',12000,4],['Arts',9000,4],['Community College',3000,2],['Law School',25000,3],['Medical School',40000,4],['Business School',22000,2],['Veterinary School',28000,4],['Flight School',15000,2]];show('Education',()=>intro('school',state.education?state.education.name:state.school,state.education?state.education.left+' years until graduation.':'Learn something that changes your future.')+courses.map((c,i)=>button('book',c[0],cash(Math.max(0,c[1]-state.progress.scholarship))+' tuition · '+c[2]+' years',()=>{if(!free()||!adult(18))return;if(state.education){notify('Finish your current studies first.');return}if(['Law School','Medical School','Business School','Veterinary School'].includes(c[0])&&!state.degree){notify('An undergraduate qualification is required.');return}if(state.stats.Smarts<50){notify('Improve your smarts to 50%.');return}const credit=Math.min(c[1],state.progress.scholarship);if(action('I enrolled in '+c[0]+'.',{},c[1]-credit)){state.progress.scholarship-=credit;if(credit)log('My scholarship covered '+cash(credit)+' of the tuition.');state.education={name:c[0],left:c[2]};state.school=c[0]+' student';render();education()}})).join('')+button('people','Classmates','Meet someone at school',()=>meet('Classmate'))+button('school','Drop out','Leave your current education',()=>{if(!state.education&&state.age>=18){notify('You are not studying.');return}if(action('I dropped out of school.',{Happiness:-5})){state.education=null;state.school='School dropout';render();education()}}),occupation)}
 function gigs(){show('Part-time and freelance',()=>[['Babysitting',60,12],['Dog walking',45,12],['Tutoring',150,16],['Web design',650,18],['Food delivery',100,18]].map((g,i)=>button('clock',g[0],cash(g[1])+' per gig · age '+g[2]+'+',()=>action('I earned '+cash(g[1])+' from '+g[0].toLowerCase()+'.',{Happiness:2},-g[1],'gig',3,g[2]))).join(''),occupation)}
-function career(i){let c=careers[i];show(c[1],()=>intro(c[0],c[1],c[3]+' skill '+(state.skills[c[3]]||0)+'% · reach 40% to apply.')+button('target','Train','£100 · improve your talent',()=>{if(action('I practised '+c[3].toLowerCase()+'.',{Smarts:2},100,'career-train-'+i,3,8,()=>state.skills[c[3]]=clamp((state.skills[c[3]]||0)+random(10,20))))career(i)})+button('list','Apply or audition',cash(c[2])+' per year',()=>{if((state.skills[c[3]]||0)<40){notify('Train your skill to 40%.');return}if(i===7&&!state.degree){notify('Astronauts need a university qualification.');return}takeJob('special-'+i,c[1],c[2])})+button('spark','Complete a career project','Release, compete, perform or complete a mission',()=>{if(!jobIs('special-'+i))return;const pay=random(1000,15000);if(action('I completed a '+c[1].toLowerCase()+' project and earned '+cash(pay)+'.',{Happiness:7},-pay,'career-project',1,18,()=>state.fame=clamp(state.fame+random(5,15)))){if(state.fame>=50)award('Star Power');render();career(i)}}),specialCareers)}
+function career(i){let c=careers[i];show(c[1],()=>intro(c[0],c[1],c[3]+' skill '+(state.skills[c[3]]||0)+'% · reach 40% to apply.')+button('target','Train','£100 · improve your talent',()=>{if(action('I practised '+c[3].toLowerCase()+'.',{Smarts:2},100,'career-train-'+i,3,8,()=>state.skills[c[3]]=clamp((state.skills[c[3]]||0)+random(10,20))))career(i)})+button('list','Apply or audition',cash(c[2])+' per year',()=>{if((state.skills[c[3]]||0)<40){notify('Train your skill to 40%.');return}if(i===7&&!state.degree){notify('Astronauts need a university qualification.');return}takeJob('special-'+i,c[1],c[2])})+(i===5?button('sport','Match day','Play the final, manage injuries and negotiate contracts',athleteMenu):button('spark','Complete a career project','Release, compete, perform or complete a mission',()=>{if(!jobIs('special-'+i))return;const pay=random(1000,15000);if(action('I completed a '+c[1].toLowerCase()+' project and earned '+cash(pay)+'.',{Happiness:7},-pay,'career-project',1,18,()=>state.fame=clamp(state.fame+random(5,15)))){if(state.fame>=50)award('Star Power');render();career(i)}})),specialCareers)}
 function gangs(){if(!free())return;const g=state.gang;show('Gangs',()=>g?intro('hat',g.name,g.rank+' · '+g.members+' members · '+g.territory+' territories')+meter('Respect',g.respect)+meter('Gang strength',g.power)+meter('Police attention',g.heat)+button('sport','Train the gang','£200 · strength +10',()=>{if(action('I trained with '+g.name+'.',{Health:3},200,'gang-train',2,18,()=>{g.power=clamp(g.power+10);g.respect=clamp(g.respect+5)}))gangs()})+button('people','Recruit members','£300 · recruit 2–5 people',()=>{if(action('I recruited new gang members.',{},300,'gang-recruit',2,18,()=>{g.members+=random(2,5);g.power=clamp(g.power+4);g.respect=clamp(g.respect+5)}))gangs()})+button('case','Gang work','Earn money and respect; risk arrest',gangWork)+button('crown','Become Gang Leader','Requires 70 respect and 15 members',leadGang)+button('shield','Gang wars','Attack rivals and take territory',gangWars)+button('exit','Leave the gang','Give up membership and gang occupations',()=>{if(action('I left '+g.name+'.',{Happiness:4})){state.gang=null;state.gangWar=null;if(['gang-member','gang-leader'].includes(state.job?.id))state.job=null;render();gangs()}}):intro('hat','Choose your crew','Join a gang, earn respect, lead it and fight for territory.')+state.rivals.map((r,i)=>button('people','Join '+r.name,r.members+' members · '+r.territory+' territories',()=>{if(!adult()||!free())return;state.gang={name:r.name,rank:'Member',members:r.members,respect:15,power:r.power,territory:r.territory,heat:10};state.rivals.splice(i,1);log('I joined '+r.name+'.');award('Gang Member');takeJob('gang-member','Gang Member',24000);render()})).join('')+button('flag','Start my own gang','£10,000 · begin as Gang Leader',()=>{if(action('I founded my own gang.',{},10000,'found-gang',1,18,()=>{state.gang={name:state.name.split(' ')[0]+'’s Crew',rank:'Leader',members:8,respect:75,power:35,territory:1,heat:10};state.job={id:'gang-leader',title:'Gang Leader',pay:60000,years:0,performance:50};award('Gang Leader')}))gangs()}),specialCareers)}
 function gangWork(){let g=state.gang;if(!g||!free())return;if(action('I took on a gang assignment.',{},0,'gang-work',2,18,()=>{if(Math.random()<g.heat/160){arrest(random(2,6),'gang-related crime');return}let earned=random(500,2000);state.money+=earned;g.respect=clamp(g.respect+12);g.heat=clamp(g.heat+12);log('The assignment earned '+cash(earned)+' and raised my standing in the gang.')})){if(state.prison)prison();else gangs()}}
 function leadGang(){let g=state.gang;if(!g||!free())return;if(g.rank==='Leader'){takeJob('gang-leader','Gang Leader',60000);return}if(g.respect<70||g.members<15){notify('You need 70 respect and at least 15 members.');return}g.rank='Leader';award('Gang Leader');takeJob('gang-leader','Gang Leader',60000)}
@@ -302,15 +371,15 @@ function military(){if(!free())return;show('Military',()=>intro('trophy',state.j
 function countriesMenu(){if(!jobIs('general'))return;if(state.campaign){countryBattle();return}show('World campaigns',()=>intro('world','Choose a country','Fictional, abstract campaigns. Wars cost funds and troops; outcomes depend on readiness and army size.')+Object.keys(countries).filter(c=>c!==state.country&&!state.military.territories.includes(c)).map((c,i)=>button('flag',c,'Defence strength '+(55+i*6)+' · £5,000 campaign cost',()=>{if(action('I launched a campaign against '+c+'.',{},5000,'country-war',1,25,()=>state.campaign={country:c,strength:55+i*6,ours:100,theirs:100,round:0}))countryBattle()})).join(''),military)}
 function countryBattle(){const w=state.campaign;if(!w)return military();show('Campaign: '+w.country,()=>intro('trophy','War General '+state.name,'Round '+w.round+' · '+state.military.troops+' troops')+meter('Your campaign strength',w.ours)+meter('Opposing strength',w.theirs)+button('shield','Attack','Spend £1,000 to advance the campaign',()=>countryTurn('attack'))+button('shield','Defend','Spend £500 to reduce losses',()=>countryTurn('defend'))+button('peace','Negotiate peace','£2,000 · 65% chance of peace',()=>countryTurn('peace'))+button('flag','Withdraw','End the campaign',()=>countryTurn('withdraw')),military)}
 function countryTurn(move){if(!jobIs('general'))return;const w=state.campaign;if(!w)return;if(move==='withdraw'){log('I withdrew my army from '+w.country+'.');state.campaign=null;render();military();return}let cost=move==='peace'?2000:move==='attack'?1000:500;if(!afford(cost))return;state.money-=cost;if(move==='peace'&&Math.random()<.65){log('I negotiated peace with '+w.country+'.');state.campaign=null;render();military();return}w.round++;const scale=move==='defend'?.6:1;w.theirs-=Math.round(random(10,24)*scale*(state.military.readiness/65)*Math.min(1.6,state.military.troops/1000));w.ours-=Math.round(random(12,23)*scale*w.strength/65);state.military.troops=Math.max(0,state.military.troops-random(15,80));log('Campaign round '+w.round+' against '+w.country+' ended.');if(w.theirs<=0){state.military.territories.push(w.country);state.military.victories++;state.money+=30000;log('My army won the campaign against '+w.country+'. I received a £30,000 commendation.');state.campaign=null;award('Conqueror')}else if(w.ours<=0||state.military.troops<100){log('My campaign failed. The army returned home.');state.military.readiness=clamp(state.military.readiness-15);state.campaign=null}render();if(state.campaign)countryBattle();else military()}
-function creatorMenu(type){if(!free())return;const c=state.creator[type],title=type==='youtube'?'YouTuber':'Streamer',id=type==='youtube'?'youtuber':'streamer';show(title,()=>intro(type==='youtube'?'play':'controller',title,c.followers.toLocaleString()+' '+(type==='youtube'?'subscribers':'followers')+' · '+c.posts+' '+(type==='youtube'?'videos':'streams')+' · '+c.views.toLocaleString()+' views')+button('case','Make this my occupation','Base income £12,000/year plus audience revenue',()=>takeJob(id,title,12000))+button(type==='youtube'?'video':'record',type==='youtube'?'Upload a video':'Go live','£50 · grow your audience and earn revenue',()=>{if(!jobIs(id))return;let gain=random(50,500)+Math.round((state.skills.Content||0)*8+state.fame*5);if(action(type==='youtube'?'I uploaded a new video.':'I went live for a streaming session.',{Happiness:4},50,'content-'+type,3,18,()=>{c.posts++;c.followers+=gain;c.views+=gain*random(3,10);state.money+=Math.round(c.followers*(type==='youtube'?.04:.06));state.fame=clamp(state.fame+2);log('I gained '+gain+' new '+(type==='youtube'?'subscribers':'followers')+'.');if(c.followers>=10000)award('Creator Award')}))creatorMenu(type)})+button('video','Improve content skills','£100 · content skill +10',()=>{if(action('I practised filming, editing and presenting.',{Smarts:3},100,'content-training',2,13,()=>state.skills.Content=clamp((state.skills.Content||0)+10)))creatorMenu(type)})+button('people','Brand sponsorship','Requires 1,000 followers',()=>{if(!jobIs(id))return;if(c.followers<1000){notify('You need 1,000 followers.');return}let pay=Math.round(c.followers*.5);if(action('I completed a sponsorship for '+cash(pay)+'.',{},-pay,'sponsor-'+type,1,18))creatorMenu(type)}),specialCareers)}
+function creatorMenu(type){if(!free())return;const c=state.creator[type],title=type==='youtube'?'YouTuber':'Streamer',id=type==='youtube'?'youtuber':'streamer';show(title,()=>intro(type==='youtube'?'play':'controller',title,c.followers.toLocaleString()+' '+(type==='youtube'?'subscribers':'followers')+' · '+c.posts+' '+(type==='youtube'?'videos':'streams')+' · '+c.views.toLocaleString()+' views')+button('case','Make this my occupation','Base income £12,000/year plus audience revenue',()=>takeJob(id,title,12000))+button(type==='youtube'?'video':'record',type==='youtube'?'Upload a video':'Go live','£50 · grow your audience and earn revenue',()=>{if(!jobIs(id))return;let gain=random(50,500)+Math.round((state.skills.Content||0)*8+state.fame*5);if(action(type==='youtube'?'I uploaded a new video.':'I went live for a streaming session.',{Happiness:4},50,'content-'+type,3,18,()=>{c.posts++;c.followers+=gain;c.views+=gain*random(3,10);state.money+=Math.round(c.followers*(type==='youtube'?.04:.06));state.fame=clamp(state.fame+2);log('I gained '+gain+' new '+(type==='youtube'?'subscribers':'followers')+'.');if(c.followers>=10000)award('Creator Award')}))creatorMenu(type)})+meter('Audience trust',state.progress.trust[type])+button('list',type==='youtube'?'Plan your next video':'Plan your next stream','Pick your format, budget and approach',()=>creatorChoices(type))+(c.backlash?button('warning','Respond to backlash','Address viewers’ concerns',()=>creatorResponse(type)):'')+button('video','Improve content skills','£100 · content skill +10',()=>{if(action('I practised filming, editing and presenting.',{Smarts:3},100,'content-training',2,13,()=>state.skills.Content=clamp((state.skills.Content||0)+10)))creatorMenu(type)})+button('people','Brand sponsorship','Trusted and controversial offers · 1,000 followers',()=>sponsorChoices(type)),specialCareers)}
 function joinPublicJob(type){if(!adult()||!free())return;if(state.record){notify('A clean criminal record is required.');return}if(state.stats.Health<50||state.stats.Smarts<45){notify('Requires health 50% and smarts 45%.');return}takeJob(type,type==='police'?'Police Officer':'Prison Guard',type==='police'?34000:32000)}
-function policeMenu(){if(!free())return;const p=state.police;show('Police Officer',()=>intro('car','Protect and investigate',p.solved+' cases solved · '+p.evidence+' evidence points')+button('case','Become Police Officer','£34,000 per year · clean criminal record',()=>joinPublicJob('police'))+button('car','Patrol the city','Earn experience and a £200 allowance',()=>{if(jobIs('police')&&action('I completed a city patrol.',{Smarts:2},-200,'patrol',2,18))policeMenu()})+button('folder',p.caseOpen?'Investigate current case':'Open a case','Gather enough evidence before making an arrest',()=>{if(!jobIs('police'))return;if(action('I investigated a case.',{Smarts:3},0,'investigate',3,18,()=>{if(!p.caseOpen){p.caseOpen=true;p.cases++;p.evidence=0}p.evidence+=random(20,40);log('I gathered evidence. Case evidence: '+p.evidence+'%.')}))policeMenu()})+button('vote','Make an arrest','Requires at least 60 evidence points',()=>{if(!jobIs('police'))return;if(!p.caseOpen||p.evidence<60){notify('Gather at least 60 evidence points first.');return}if(action('My investigation led to a lawful arrest and a solved case.',{Happiness:7},-1000,'solve-case',1,18,()=>{p.solved++;p.caseOpen=false;p.evidence=0;award('Case Closed')}))policeMenu()})+button('trophy','Apply for promotion','Requires three solved cases',()=>{if(!jobIs('police'))return;if(p.solved<3){notify('Solve three cases first.');return}if(state.job.title==='Police Sergeant'){notify('You are already a Police Sergeant.');return}state.job.title='Police Sergeant';state.job.pay=48000;log('I was promoted to Police Sergeant.');render();policeMenu()}),specialCareers)}
+function policeMenu(){if(!free())return;const p=state.police;show('Police Officer',()=>intro('car','Protect and investigate',p.solved+' cases solved · '+p.evidence+' evidence points')+button('case','Become Police Officer','£34,000 per year · clean criminal record',()=>joinPublicJob('police'))+button('car','Patrol the city','Earn experience and a £200 allowance',()=>{if(jobIs('police')&&action('I completed a city patrol.',{Smarts:2},-200,'patrol',2,18))policeMenu()})+button('folder',state.progress.caseFile?'Continue investigation':'Open a case','Follow leads across multiple years',policeCase)+button('trophy','Apply for promotion','Requires three solved cases',()=>{if(!jobIs('police'))return;if(p.solved<3){notify('Solve three cases first.');return}if(state.job.title==='Police Sergeant'){notify('You are already a Police Sergeant.');return}state.job.title='Police Sergeant';state.job.pay=48000;log('I was promoted to Police Sergeant.');render();policeMenu()}),specialCareers)}
 function guardMenu(){if(!free())return;const g=state.guard;show('Prison Guard',()=>intro('lock','Keep the prison secure','Security '+g.security+'% · '+g.incidents+' incidents resolved')+button('case','Become Prison Guard','£32,000 per year · clean criminal record',()=>joinPublicJob('guard'))+button('walk','Patrol the prison','Improve security by 10%',()=>{if(jobIs('guard')&&action('I completed a prison security patrol.',{Health:2},0,'guard-patrol',2,18,()=>g.security=clamp(g.security+10)))guardMenu()})+button('chat','Resolve an incident','De-escalate a dispute; outcomes depend on security',()=>{if(!jobIs('guard'))return;if(action('I responded to a prison incident.',{},0,'guard-incident',2,18,()=>{if(Math.random()<g.security/120){g.incidents++;state.money+=300;log('I peacefully resolved the incident and received a £300 bonus.')}else{alter({Health:-8});log('The incident escalated and I was injured.')}g.security=clamp(g.security-8)}))guardMenu()})+button('trophy','Become Senior Prison Guard','Requires five resolved incidents',()=>{if(!jobIs('guard'))return;if(g.incidents<5){notify('Resolve five incidents first.');return}state.job.title='Senior Prison Guard';state.job.pay=45000;log('I became a Senior Prison Guard.');render();guardMenu()}),specialCareers)}
 function killerMenu(){if(!free())return;show('Serial Killer',()=>intro('hat','A dangerous criminal path','Abstract, non-graphic outcomes. Arrest can lead to a life sentence. This occupation has no salary.')+button('case','Choose Serial Killer occupation','Age 18+ · no annual salary',()=>takeJob('serial-killer','Serial Killer',0))+meter('Police attention',state.killer.heat)+button('warning','Attempt a murder','Abstract outcome; serious risk of arrest',()=>{if(!jobIs('serial-killer'))return;if(action('I committed a serious violent crime.',{Happiness:-10},0,'killer-crime',1,18,()=>{state.killer.count++;state.killer.heat=clamp(state.killer.heat+25);if(Math.random()<.4+state.killer.heat/200)arrest(40,'murder');else log('The crime remained unsolved. Police attention increased.')})){if(state.prison)prison();else killerMenu()}})+button('cloud','Stop and seek help','Leave this occupation and enter treatment',()=>{if(!jobIs('serial-killer'))return;if(action('I stopped my criminal behaviour and entered treatment.',{Health:10,Happiness:10},500)){state.job=null;render();occupation()}}),specialCareers)}
-function relationships(){if(!free())return;show('Relationships',()=>button('heart','Love and family','Dating, marriage and children',love)+button('people','Make a friend','Meet someone new',()=>meet('Friend'))+relationshipGroups(),menu)}
+function relationships(){if(!free())return;show('Relationships',()=> (state.age>=18?button('heart','Love and family','Dating, marriage and children',love):'')+button('people','Make a friend','Meet someone new',()=>meet('Friend'))+relationshipGroups(),menu)}
 function relationshipGroups(){
   const groups=[
-    ['Family',['Mother','Father','Child']],
+    ['Family',['Mother','Father','Sibling','Child']],
     ['Partners and exes',['Partner','Spouse','Ex']],
     ['Friends and contacts',['Friend','Classmate','Coworker']],
     ['Pets',['Pet']]
@@ -323,7 +392,7 @@ function relationshipGroups(){
     return rows?section(name)+rows:'';
   }).join('');
 }
-function meet(role){if(!adult(role==='Classmate'?6:role==='Coworker'?18:5))return;if(action('I made a new '+role.toLowerCase()+'.',{Happiness:4},0,'meet',2,0,()=>state.people.push({name:pick(names),role,age:state.age,bond:55})))relationships()}
+function meet(role){if(!adult(role==='Classmate'?6:role==='Coworker'?18:3))return;if(action('I made a new '+role.toLowerCase()+'.',{Happiness:4},0,'meet',2,0,()=>state.people.push({name:pick(names),role,age:state.age,bond:55})))relationships()}
 function person(i){const p=state.people[i];if(!p)return relationships();show(p.name,()=>intro(p.role==='Pet'?'paw':'person',p.name,p.role+' · '+p.age+' years old')+meter('Relationship',p.bond)+[['chat','Spend time',0,10],['gift','Give a gift',50,15],['heart','Compliment',0,8],['chat','Argue',0,-20]].map(([icon,title,cost,bond],n)=>button(icon,title,cost?cash(cost):'Spend time together',()=>{if(action('I chose to '+title.toLowerCase()+' with '+p.name+'.',{Happiness:bond<0?-5:4},cost,'person-'+i+'-'+n,1,0,()=>p.bond=clamp(p.bond+bond)))person(i)})).join('')+(p.role==='Partner'?button('gem','Propose and marry','£500 · bond 65% required',()=>{if(p.bond<65){notify('Build a stronger relationship first.');return}if(action('I married '+p.name+'.',{Happiness:20},500,'marry',1,18,()=>{p.role='Spouse';award('Wedding Bells')}))person(i)}):'')+(['Partner','Spouse'].includes(p.role)?button('baby','Have a child','Grow your family',()=>haveChild(false))+button('heart',p.role==='Spouse'?'Divorce':'Break up','A divorce divides your cash balance',()=>{if(action('My relationship with '+p.name+' ended.',{Happiness:-12},0,'breakup',1,18,()=>{if(p.role==='Spouse')state.money=Math.round(state.money*.5);p.role='Ex';p.bond=15}))relationships()}):'')+(p.role==='Pet'?activity('medical','Visit the vet','£120 · care for your pet','I took '+p.name+' to the vet.',{Happiness:3},120,'vet-'+i):''),relationships)}
 function love(){show('Love and family',()=>button('heart','Find a date','Meet someone new',date)+button('baby','Try for a baby','£500 · requires a partner',()=>haveChild(false))+button('baby','Adopt a child','£5,000 · requires a clean record',()=>haveChild(true))+button('medical','Fertility treatment','£3,000 · requires a partner',()=>haveChild(false,true)),relationships)}
 function date(){if(!adult()||!free())return;if(state.people.some(p=>['Partner','Spouse'].includes(p.role))){notify('You already have a partner.');return}const p={name:pick(names),age:Math.max(18,state.age+random(-2,5)),role:'Partner',bond:65};show('A possible connection',()=>intro('heart',p.name,p.age+' years old · '+pick(['Book lover','Music enthusiast','Adventurous cook','Aspiring artist']))+button('heart','Ask them out','Take a chance on love',()=>{if(action('I started dating '+p.name+'.',{Happiness:12},0,'date',1,18,()=>state.people.push(p)))relationships()})+button('hand','Keep looking','Meet someone else',date),love)}
@@ -370,10 +439,308 @@ function magic(){show('Magic',()=>intro('spark','Your magical legacy','Witchcraf
 function die(reason){state.alive=false;state.deathReason=reason;state.ribbon=state.prison?'Jailbird':state.fame>=50?'Famous':worth()>=1000000?'Rich':state.people.filter(p=>p.role==='Child').length>=3?'Family':state.age>=100?'Geriatric':state.degree?'Academic':'A Life Lived';log('I died at age '+state.age+' from '+reason+'.');render();obituary()}
 function obituary(){show('A life remembered',()=>intro('memory',state.name,state.age+' years · '+state.ribbon+' · net worth '+cash(worth()))+button('edit','Continue as a child','Inherit a share of your estate',()=>{const children=state.people.filter(p=>p.role==='Child');if(!children.length){notify('There are no children to inherit your legacy.');return}const heir=children[0],inheritance=Math.round(worth()/children.length),generation=state.generation+1,country=state.country,old=state.name;state=fresh(heir.name,country,'Non-binary',heir.age);state.money=inheritance;state.generation=generation;state.log=[{age:heir.age,lines:['I inherited '+cash(inheritance)+' from '+old+'. A new generation begins.']}];award('A New Generation');close();render()})+button('baby','New life','Start a new story',newLife)+button('book','Review my story','Read the life journal',close),menu)}
 function exportSave(){const url=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='LifeBit-save.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);notify('Save exported')}
-function importSave(){const input=document.createElement('input');input.type='file';input.accept='.json';input.onchange=async()=>{try{const data=JSON.parse(await input.files[0].text());if(!data||data.version!==2||typeof data.name!=='string'||!Object.hasOwn(countries,data.country)||!Number.isInteger(data.age)||data.age<0||!Number.isFinite(data.money)||!data.stats)throw Error();const base=fresh();for(const field of ['people','assets','investments','businesses','log','achievements','rivals'])if(!Array.isArray(data[field]))throw Error();for(const k of Object.keys(base.stats))if(!Number.isFinite(data.stats[k]))throw Error();if(!data.creator?.youtube||!data.creator?.stream||!data.military||!data.killer||!data.police||!data.guard||!data.used||!data.skills||!Array.isArray(data.spells))throw Error();for(const y of data.log)if(!Number.isFinite(y.age)||!Array.isArray(y.lines)||y.lines.some(t=>typeof t!=='string'))throw Error();for(const p of data.people)if(typeof p.name!=='string'||!Number.isFinite(p.age)||!Number.isFinite(p.bond))throw Error();for(const a of [...data.assets,...data.investments,...data.businesses])if(!Number.isFinite(a.value))throw Error();state={...base,...data};for(const k of Object.keys(base.stats))state.stats[k]=clamp(state.stats[k]);eventOpen=false;close();render();notify('Save restored')}catch{notify('This is not a valid LifeBit save.')}};input.click()}
+function importSave(){const input=document.createElement('input');input.type='file';input.accept='.json';input.onchange=async()=>{try{const data=JSON.parse(await input.files[0].text());if(!data||data.version!==2||typeof data.name!=='string'||!Object.hasOwn(countries,data.country)||!Number.isInteger(data.age)||data.age<0||!Number.isFinite(data.money)||!data.stats)throw Error();const base=fresh();for(const field of ['people','assets','investments','businesses','log','achievements','rivals'])if(!Array.isArray(data[field]))throw Error();for(const k of Object.keys(base.stats))if(!Number.isFinite(data.stats[k]))throw Error();if(!data.creator?.youtube||!data.creator?.stream||!data.military||!data.killer||!data.police||!data.guard||!data.used||!data.skills||!Array.isArray(data.spells))throw Error();for(const y of data.log)if(!Number.isFinite(y.age)||!Array.isArray(y.lines)||y.lines.some(t=>typeof t!=='string'))throw Error();for(const p of data.people)if(typeof p.name!=='string'||!Number.isFinite(p.age)||!Number.isFinite(p.bond))throw Error();for(const a of [...data.assets,...data.investments,...data.businesses])if(!Number.isFinite(a.value))throw Error();state=normalizeLife({...base,...data});for(const k of Object.keys(base.stats))state.stats[k]=clamp(state.stats[k]);eventOpen=false;close();render();notify('Save restored')}catch{notify('This is not a valid LifeBit save.')}};input.click()}
+const backgrounds = {
+  Royal: { description:'Palace tutors, a royal allowance and expectations about the crown.', allowance:100, gift:12000 },
+  Wealthy: { description:'Private lessons and a financial head start, with expectations to match.', allowance:80, gift:8000 },
+  Ordinary: { description:'A modest allowance and room to choose your own path.', allowance:25, gift:1850 },
+  Struggling: { description:'Money is tight. A supportive family and local opportunities can make the difference.', allowance:5, gift:100 }
+};
+const hobbies = [
+  ['sport','Football','Sport'], ['music','Music','Singing'], ['mask','Drama','Acting'],
+  ['video','Making videos','Content'], ['target','Science club','Science'], ['book','Debate club','Public Speaking']
+];
+function lastName(name){return name.trim().split(/\s+/).at(-1)}
+function lifeProgress(){
+  return {grades:55, conduct:80, hobby:null, wins:0, scholarship:0, tuition:0, pending:null,
+    completed:[], friendName:null, rivalName:null, partnership:0, ally:false, familyBond:0,
+    succession:'undecided', sport:{wins:0,injured:false}, trust:{youtube:65,stream:65},
+    caseFile:null, bestCases:0};
+}
+function normalizeLife(life){
+  life.progress={...lifeProgress(),...(life.progress||{})};
+  if(!Object.hasOwn(backgrounds,life.background))life.background=life.royal?'Royal':'Ordinary';
+  return life;
+}
+function storyOption(label,logLine,stats={},apply=null){return {label,logLine,stats,apply}}
+function lifeStory(key){
+  const p=state.progress, friend=p.friendName||'a school friend', rival=p.rivalName||'a classmate';
+  const parent=state.people.find(person=>person.role==='Mother'||person.role==='Father');
+  const sibling=state.people.find(person=>person.role==='Sibling');
+  const option=storyOption;
+  switch(key){
+    case 'first-play':
+      return ['baby','A room full of toys','You can hear your family in the next room. What catches your eye?',[
+        option('Build a tower','I stacked blocks until the tower was taller than me.',{Smarts:5},()=>gainSkill('Science',8)),
+        option('Sing along','I sang along while my family clapped.',{Happiness:7},()=>gainSkill('Singing',8)),
+        option('Chase the ball','I spent the afternoon chasing a ball.',{Health:6},()=>gainSkill('Sport',8))]];
+    case 'family-day':
+      return ['people',state.background==='Royal'?'Behind the palace doors':'A day with family',state.background==='Royal'?'Your tutor has offered a lesson, but your family is spending the afternoon outside.':'Your family has planned a free afternoon together. How do you spend it?',[
+        option(state.background==='Royal'?'Study with the palace tutor':'Read with a parent','I spent the afternoon learning with an adult I trusted.',{Smarts:6},()=>{if(parent)parent.bond=clamp(parent.bond+8)}),
+        option(sibling?'Play with '+sibling.name.split(' ')[0]:'Play with family','I made up a game to play with my family.',{Happiness:9},()=>{if(sibling)sibling.bond=clamp(sibling.bond+12);p.familyBond+=1})]];
+    case 'school-friend':
+      return ['school','First day at school','Casey Rowan asks if they can sit next to you at lunch.',[
+        option('Save Casey a seat','Casey Rowan and I became friends on the first day of school.',{Happiness:9},()=>{
+          p.friendName='Casey Rowan';state.people.push({name:p.friendName,role:'Friend',age:state.age,bond:76});
+        }),
+        option('Sit somewhere quiet','I spent lunch alone and found a book I loved.',{Smarts:5})]];
+    case 'school-rival':
+      return ['target','The school competition','Morgan Vale takes credit for part of your entry in a school competition.',[
+        option('Talk it out','We cleared up the disagreement and started working together.',{Happiness:5},()=>{p.rivalName='Morgan Vale';p.ally=true}),
+        option('Challenge Morgan to a rematch','Morgan Vale and I became school rivals.',{Smarts:4},()=>{p.rivalName='Morgan Vale';p.ally=false}),
+        option('Walk away','I stepped away from the competition and worked on my own ideas.',{Happiness:3})]];
+    case 'friend-strain':
+      return ['people','An old friendship changes',friend+' is moving across town. Keeping in touch will take more effort.',[
+        option('Make a plan to keep in touch','I made a point of staying in touch with '+friend+'.',{Happiness:7},()=>{const person=state.people.find(x=>x.name===friend);if(person)person.bond=clamp(person.bond+25)}),
+        option('Let the friendship fade','I stopped spending time with '+friend+'.',{Happiness:-3},()=>{const person=state.people.find(x=>x.name===friend);if(person)person.bond=clamp(person.bond-40)})]];
+    case 'scholarship':
+      return ['school','Scholarship interview','The school can recommend you for up to £6,000 of tuition support. Your grades and conduct matter.',[
+        option('Submit an application','I applied for a scholarship.',{},()=>{
+          if(p.grades>=75&&p.conduct>=65){p.scholarship=6000;award('Scholarship Winner');log('I was awarded £6,000 towards future tuition.')}
+          else log('My application was declined. My grades or conduct fell short.');
+        }),
+        option('Focus on work experience','I started building experience instead.',{Smarts:4},()=>gainSkill('Content',10))]];
+    case 'succession':
+      return ['crown','The succession question','Your family asks whether you are willing to accept future royal duties.',[
+        option('Accept a place in the succession','I accepted a place in the royal succession.',{Happiness:4},()=>p.succession='accepted'),
+        option('Step away from royal duties','I gave up my royal duties and allowance.',{Happiness:10},()=>{state.royal=false;p.succession='declined'})]];
+    case 'family-estate':
+      return ['receipt','A family disagreement','Your family is arguing about dividing £4,000 from the sale of a relative’s belongings.',[
+        option('Help everyone agree on a split','We shared what we could and stayed on good terms.',{Happiness:8},()=>{state.money+=1000;p.familyBond+=1;if(parent)parent.bond=clamp(parent.bond+15)}),
+        option('Ask for the cash upfront','I took a larger share. My family was upset.',{Happiness:-5},()=>{state.money+=2500;p.familyBond-=1;if(parent)parent.bond=clamp(parent.bond-25)}),
+        option('Let the family keep it','I let my family keep the money.',{Happiness:4},()=>p.familyBond+=2)]];
+    case 'old-friend-venture':
+      return ['building','A proposal from '+friend,friend+' wants you to help launch a small creative studio.',[
+        option('Become partners','We started working together on weekends.',{Happiness:7},()=>p.partnership=1),
+        option('Keep the friendship separate','I declined the business offer and stayed friends.',{Happiness:3},()=>p.partnership=-1)]];
+    case 'venture-payoff':
+      return ['money','The studio’s first deal','Your studio has its first offer. The client will pay more if you can deliver on a tight deadline.',[
+        option('Take the rush job','We took the rush job, finished on time and earned £5,000.',{Happiness:-5},()=>{state.money+=5000;p.partnership=2}),
+        option('Ask for a fair deadline','We earned £3,000 without burning ourselves out.',{Happiness:6},()=>{state.money+=3000;p.partnership=2})]];
+    case 'rival-returns':
+      return ['vote',p.ally?'An old teammate':'Your rival returns',rival+' is now involved in a local campaign and wants your public support.',[
+        option('Work together','We worked together on the campaign.',{Happiness:5},()=>{p.ally=true;gainSkill('Public Speaking',20)}),
+        option('Back a different campaign','I supported a different campaign and found my own voice.',{Smarts:5},()=>gainSkill('Public Speaking',10))]];
+    case 'old-rift':
+      return ['people','A family rift','Your family is still upset about the estate. They ask you to meet and talk.',[
+        option('Acknowledge what went wrong','I apologised and began rebuilding trust.',{Happiness:6},()=>{p.familyBond=1;if(parent)parent.bond=clamp(parent.bond+20)}),
+        option('Leave things as they are','I chose to keep my distance.',{Happiness:-3})]];
+    default:return null;
+  }
+}
+function gainSkill(name,amount){state.skills[name]=clamp((state.skills[name]||0)+amount)}
+function nextLifeStory(){
+  const p=state.progress,a=state.age;
+  const friendStillClose=state.people.some(person=>person.name===p.friendName&&person.bond>=35);
+  const episodes=[
+    [2,'first-play',a<6],[4,'family-day',a<7],[6,'school-friend',a<11],[10,'school-rival',a<17],
+    [13,'friend-strain',Boolean(p.friendName)&&a<18],[16,'scholarship',a<19],
+    [18,'succession',state.background==='Royal'&&state.royal],[20,'family-estate',true],
+    [22,'old-friend-venture',friendStillClose],[24,'rival-returns',Boolean(p.rivalName)],
+    [25,'venture-payoff',p.partnership===1],[26,'old-rift',p.familyBond<0]
+  ];
+  return episodes.find(([age,key,eligible])=>a>=age&&eligible&&!p.completed.includes(key))?.[1];
+}
+function showLifeStory(key){
+  const story=lifeStory(key);if(!story)return;
+  state.progress.pending=key;persist();eventOpen=true;
+  show('Life happens',()=>intro(story[0],story[1],story[2])+story[3].map(outcome=>choice(outcome.label,()=>{
+    eventOpen=false;state.progress.pending=null;state.progress.completed.push(key);
+    log(outcome.logLine);alter(outcome.stats);outcome.apply?.();close();render();
+  })).join(''));
+}
+function youthMenu(){
+  if(!free()||state.age>=18)return;
+  const p=state.progress, schoolAge=state.age>=6;
+  const hobby=hobbies.find(h=>h[2]===p.hobby);
+  show(schoolAge?'School life':'Early years',()=>intro(schoolAge?'school':'baby',
+    schoolAge?state.school:'Growing up',state.background+' family · age '+state.age)+
+    (schoolAge?meter('Grades',p.grades)+meter('Conduct',p.conduct):'')+
+    section('FAMILY AND FRIENDS')+
+    button('people','Spend time with family','Raise your bond and happiness',()=>{
+      if(action('I spent time with my family.',{Happiness:7},0,'family-time',1,1,()=>{
+        for(const person of state.people)if(['Mother','Father','Sibling'].includes(person.role))person.bond=clamp(person.bond+10);
+      }))youthMenu();
+    })+
+    (state.age>=3?button('person','Make a friend','Meet another child',()=>meet('Friend')):'')+
+    section('EXPLORE INTERESTS')+
+    (hobby?button(hobby[0],'Practise '+hobby[1].toLowerCase(),(state.skills[hobby[2]]||0)+'% skill',()=>{
+      if(action('I practised '+hobby[1].toLowerCase()+'.',{Happiness:5,Smarts:2},0,'practice-hobby',2,1,
+        ()=>gainSkill(hobby[2],state.background==='Royal'||state.background==='Wealthy'?15:11)))youthMenu();
+    }):'')+
+    button('target',hobby?'Switch interest':'Choose an interest','Build a skill you can use later',hobbyMenu)+
+    (schoolAge?section('SCHOOL')+
+      button('book','Study for exams','Grades +12 · smarts +4',()=>schoolAction('I studied for my exams.',12,4,{Smarts:4},'study-hard'))+
+      button('exit','Skip a lesson','Happiness +8 · grades and conduct fall',()=>schoolAction('I skipped a lesson and got a warning.',-8,-15,{Happiness:8},'skip-school'))+
+      button('chat','Speak to a teacher','Improve conduct and prepare for a scholarship',()=>schoolAction('I asked a teacher to help me plan my next steps.',3,12,{Smarts:3},'teacher'))+
+      button('trophy','Enter a school competition','Use your chosen interest to compete',schoolCompetition):''),menu);
+}
+function schoolAction(line,grades,conduct,stats,id){
+  if(action(line,stats,0,id,1,6,()=>{
+    state.progress.grades=clamp(state.progress.grades+grades);
+    state.progress.conduct=clamp(state.progress.conduct+conduct);
+  }))youthMenu();
+}
+function hobbyMenu(){
+  show('Pick an interest',()=>hobbies.map(([icon,name,skill])=>{
+    if(state.age<6&&['Drama','Making videos','Science club','Debate club'].includes(name))return '';
+    return button(icon,name,(state.skills[skill]||0)+'% '+skill.toLowerCase()+' skill',()=>{
+      if(state.progress.hobby===skill){youthMenu();return}
+      if(action('I took an interest in '+name.toLowerCase()+'.',{Happiness:5},0,'select-hobby',1,1,()=>{
+        state.progress.hobby=skill;gainSkill(skill,12);
+      }))youthMenu();
+    });
+  }).join(''),youthMenu);
+}
+function schoolCompetition(){
+  const p=state.progress, hobby=hobbies.find(h=>h[2]===p.hobby);
+  if(!hobby){notify('Choose an interest first.');return}
+  const skill=state.skills[hobby[2]]||0;
+  if(skill<25){notify('Practise until your skill reaches 25%.');return}
+  if(action('I competed at school in '+hobby[1].toLowerCase()+'.',{},0,'school-competition',1,6,()=>{
+    if(random(15,85)<=skill){
+      p.wins++;state.money+=75;alter({Happiness:10});gainSkill(hobby[2],6);
+      award('School Champion');log('I won a school competition and earned £75.');
+    }else{gainSkill(hobby[2],5);log('I missed the podium and learned what to improve.')}
+  }))youthMenu();
+}
+const creatorFormats = {
+  youtube:[['Tutorial',60,300,6],['Challenge video',120,730,-2],['Personal update',20,240,11]],
+  stream:[['Community stream',20,280,10],['Ranked marathon',70,650,-4],['Collaboration',100,800,4]]
+};
+function creatorChoices(type){
+  const id=type==='youtube'?'youtuber':'streamer', channel=state.creator[type], trust=state.progress.trust;
+  const open=()=>creatorMenu(type);
+  if(!jobIs(id))return;
+  show(type==='youtube'?'Plan your next video':'Plan your next stream',
+    ()=>meter('Audience trust',trust[type])+creatorFormats[type].map(([format,price,reach,impact])=>
+      button('video',format,cash(price)+' budget · '+(impact>=0?'Builds trust':'Can tire out your audience'),()=>{
+        const gain=Math.round((random(35,reach)+(state.skills.Content||0)*9)*(0.5+trust[type]/100));
+        if(action('I made a '+format.toLowerCase()+' and gained '+gain+' followers.',{Happiness:3},price,'planned-content-'+type,3,18,()=>{
+          channel.posts++;channel.followers+=gain;channel.views+=gain*random(3,10);
+          state.money+=Math.round(channel.followers*.05);
+          trust[type]=clamp(trust[type]+impact);state.fame=clamp(state.fame+3);
+          if(channel.followers>=10000)award('Creator Award');
+        }))open();
+      })).join(''),open);
+}
+function sponsorChoices(type){
+  const id=type==='youtube'?'youtuber':'streamer', c=state.creator[type], trust=state.progress.trust;
+  const open=()=>creatorMenu(type);
+  if(!jobIs(id))return;
+  if(c.followers<1000){notify('You need 1,000 followers.');return}
+  if(c.backlash){creatorResponse(type);return}
+  const pay=Math.round(c.followers*.5);
+  show('Sponsor offer',()=>intro('case','Two offers, two trade-offs','A company with poor reviews is offering more than a brand your viewers already know.')+
+    button('check','Take the trusted sponsor',cash(pay)+' · audience trust improves',()=>{
+      if(action('I signed a sponsorship with a brand my audience trusted.',{},-pay,'sponsor-'+type,1,18,()=>trust[type]=clamp(trust[type]+6)))open();
+    })+
+    button('warning','Take the controversial sponsor',cash(pay*3)+' · risk losing audience trust',()=>{
+      if(action('I took the bigger sponsor offer. Viewers questioned my recommendation.',{},-pay*3,'sponsor-'+type,1,18,()=>{
+        trust[type]=clamp(trust[type]-20);c.backlash={pay:pay*3};
+      }))open();
+    })+
+    button('exit','Decline both','Protect audience trust and keep your schedule free',()=>{
+      if(action('I turned down both sponsorships.',{},0,'sponsor-'+type,1,18,()=>trust[type]=clamp(trust[type]+3)))open();
+    }),open);
+}
+function creatorResponse(type){
+  const c=state.creator[type], trust=state.progress.trust, open=()=>creatorMenu(type);
+  if(!c.backlash){open();return}
+  const refund=Math.round(c.backlash.pay*.5);
+  show('Audience backlash',()=>intro('chat','Your audience wants an answer','The sponsor’s customers have posted complaints. Your response will affect your channel.')+
+    button('heart','Apologise and return part of the fee',cash(refund)+' · regain trust',()=>{
+      if(action('I apologised for the sponsorship and returned part of the fee.',{},refund,'backlash-'+type,1,18,()=>{
+        trust[type]=clamp(trust[type]+20);c.backlash=null;
+      }))open();
+    })+
+    button('exit','Keep the contract','Lose followers and audience trust',()=>{
+      if(action('I kept the contract and viewers unsubscribed.',{Happiness:-5},0,'backlash-'+type,1,18,()=>{
+        trust[type]=clamp(trust[type]-15);c.followers=Math.round(c.followers*.8);c.backlash=null;
+      }))open();
+    }),open);
+}
+function athleteMenu(){
+  if(!jobIs('special-5'))return;
+  const sport=state.progress.sport, skill=state.skills.Sport||0;
+  show('Match day',()=>intro('sport',sport.injured?'An injury before the final':'The season final',sport.wins+' titles won · '+skill+'% Sport skill')+
+    (sport.injured?
+      button('medical','Rest and recover','Miss the final · recover health',()=>{
+        if(action('I missed the final to recover from an injury.',{Health:13},0,'season-final',1,18,()=>sport.injured=false))career(5);
+      })+
+      button('sport','Play the final injured','Chance of a trophy · health takes a hit',()=>playFinal(true)):
+      button('sport','Play the final','Use your Sport skill; winning earns a bonus',()=>playFinal(false)))+
+    button('case','Negotiate a new contract','A title improves your bargaining position',()=>{
+      if(sport.wins<2){notify('Win two titles before negotiating.');return}
+      if(sport.contract){notify('Your improved contract is already active.');return}
+      if(action('I negotiated a better contract after winning two titles.',{},0,'sport-contract',1,18,()=>{
+        sport.contract=true;state.job.pay+=30000;
+      }))career(5);
+    }),()=>career(5));
+}
+function playFinal(injured){
+  const sport=state.progress.sport;
+  if(action('I played in the season final.',injured?{Health:-14}:{Health:-2},0,'season-final',1,18,()=>{
+    const score=(state.skills.Sport||0)+(injured?-18:0);
+    if(random(20,90)<=score){
+      sport.wins++;state.money+=15000;state.fame=clamp(state.fame+12);
+      log('I won the final and earned a £15,000 bonus.');award('Season Champion');
+    }else log('We lost the final. I have another chance next season.');
+  }))career(5);
+}
+const investigations = [
+  {title:'The missing gallery piece', lead:'A gallery’s centrepiece disappeared between closing and opening.', steps:[
+    ['Interview the staff','A member of staff recalls an unexpected delivery.'],
+    ['Check the delivery records','The delivery time does not match the invoice.'],
+    ['Corroborate the timeline','Multiple accounts support the same sequence of events.']
+  ]},
+  {title:'The missing charity funds', lead:'The charity’s balance is lower than its published accounts.', steps:[
+    ['Review the accounts','Several transactions were duplicated.'],
+    ['Talk to the treasurer','The records were handled by two people during the changeover.'],
+    ['Verify the records independently','An independent audit confirms which transactions were improper.']
+  ]}
+];
+function policeCase(){
+  if(!jobIs('police'))return;
+  const p=state.police;
+  let file=state.progress.caseFile;
+  if(!file){
+    if(!action('I opened a new investigation.',{},0,'open-case',1,18,()=>{
+      file={type:p.solved%investigations.length,stage:0,year:state.age-1};
+      state.progress.caseFile=file;p.cases++;p.caseOpen=true;p.evidence=0;
+    }))return;
+  }
+  const info=investigations[file.type], step=info.steps[file.stage];
+  show(info.title,()=>intro('folder',info.title,info.lead)+
+    meter('Verified evidence',p.evidence)+(step?
+      button('target',step[0],file.year===state.age?'Next lead available next year':'Follow the next lead',()=>{
+        if(file.year===state.age){notify('Follow up after ageing one year.');return}
+        if(action(step[1],{Smarts:3},0,'case-lead',1,18,()=>{
+          file.stage++;file.year=state.age;p.evidence=Math.round(file.stage/info.steps.length*100);
+        }))policeCase();
+      }):button('vote','Submit the case','Evidence verified · close the investigation',closePoliceCase))+
+    button('exit','Close without filing','Drop the case and clear its progress',()=>{
+      if(action('I closed an investigation without filing charges.',{},0,'drop-case',1,18,()=>{
+        state.progress.caseFile=null;p.caseOpen=false;p.evidence=0;
+      }))policeMenu();
+    }),policeMenu);
+}
+function closePoliceCase(){
+  const p=state.police;
+  if(state.progress.caseFile?.stage!==3){notify('Verify every lead before filing the case.');return}
+  if(action('The verified evidence led to a solved case.',{Happiness:7},-1000,'solve-case',1,18,()=>{
+    p.solved++;state.progress.bestCases++;p.caseOpen=false;p.evidence=0;state.progress.caseFile=null;
+    award('Case Closed');
+  }))policeMenu();
+}
+
 const menus={menu,occupation,assets,relationships,activities,achievements,latest,age:ageUp,close,back:()=>{if(!eventOpen&&backView)backView()}};
 document.addEventListener('click',e=>{const target=e.target.closest('button');if(!target)return;if(target.dataset.tab){openScreen(target.dataset.tab);return}if(target.dataset.menu){const name=target.dataset.menu;if(eventOpen&&!['close','back'].includes(name)){notify('Choose what happens next first.');return}if(Object.hasOwn(screenTitles,name))openScreen(name);else menus[name]?.()}else if(target.dataset.action)handlers[target.dataset.action]?.()});
-document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='newLifeForm'){state=fresh($('newName').value.trim()||pick(names),$('newCountry').value,$('newGender').value,Number($('newAge').value));eventOpen=false;close();render()}if(e.target.id==='editorForm'){state.name=$('editName').value.trim()||state.name;for(const k of Object.keys(state.stats))state.stats[k]=Number($('edit'+k).value);close();render()}});
+document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='newLifeForm'){const first=$('newFirst').value.trim(),last=$('newLast').value.trim();
+if(!first||!last){notify('Enter a first and last name.');return}
+state=fresh(first+' '+last,$('newCountry').value,$('newGender').value,1,$('newBackground').value,last);
+eventOpen=false;close();render()}if(e.target.id==='editorForm'){state.name=$('editName').value.trim()||state.name;for(const k of Object.keys(state.stats))state.stats[k]=Number($('edit'+k).value);close();render()}});
+document.addEventListener('change',event=>{if(event.target.id==='newBackground')$('originDetail').textContent=backgrounds[event.target.value].description});
 const editable = element => element?.closest?.('input, textarea, [contenteditable="true"]');
 for(const eventName of ['contextmenu','selectstart','dragstart']){
   document.addEventListener(eventName,event=>{
@@ -390,7 +757,11 @@ document.addEventListener('keydown',event=>{
   else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus()}
 });
 $('overlay').addEventListener('click',e=>{if(e.target===$('overlay'))close()});
+if(!state){state=fresh();state.awaitingName=true}
+normalizeLife(state);
 render();
+if(state.awaitingName)newLife();
+else if(state.progress.pending&&lifeStory(state.progress.pending))showLifeStory(state.progress.pending);
 </script>
 </body>
 </html>
