@@ -128,6 +128,21 @@ nav .age{box-shadow:0 4px 12px #14334952,inset 0 1px 1px #d8facc}
 #newLifeForm .primary{margin-top:4px}
 #originDetail{font-size:13px;line-height:1.45;color:var(--muted);margin:-7px 0 14px}
 #overlay[data-layout="screen"] #sheetBody>.intro{background:linear-gradient(#f8faff,#fff)}
+/* Portrait artwork shares the same layers in the editor and in the journal. */
+.portrait-svg{display:block;width:100%;height:100%}
+.avatar:has(.portrait-svg){overflow:hidden;box-shadow:0 1px 4px #172b451c}
+.appearance-controls{margin-block:6px 15px}
+.appearance-preview{display:grid;place-items:center;padding:8px 0 15px}
+.appearance-preview [data-avatar-preview]{width:108px;height:108px;border:3px solid #fff;border-radius:24px;overflow:hidden;box-shadow:0 4px 18px #20385429}
+.appearance-form .appearance-preview{position:sticky;top:0;z-index:1;background:#fff}
+.appearance-controls details{background:#f6f9fc;border:1px solid var(--line);border-radius:13px;padding-inline:12px}
+.appearance-controls summary{font-weight:700;color:var(--brand);cursor:pointer;padding:13px 0;min-height:44px;touch-action:manipulation}
+.appearance-group{border:0;border-top:1px solid var(--line);margin:10px 0 4px;padding:10px 0 0;min-width:0}
+.appearance-group legend{font-size:12px;font-weight:800;color:var(--brand);padding-right:6px;letter-spacing:.4px;text-transform:uppercase}
+.appearance-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+.appearance-grid select{padding-inline:7px;margin-bottom:9px}
+.appearance-actions{position:sticky;bottom:0;background:#fff;padding:6px 0 calc(6px + env(safe-area-inset-bottom))}
+@media(max-height:480px){.appearance-preview [data-avatar-preview]{width:76px;height:76px}}
 </style>
 </head>
 <body>
@@ -277,7 +292,7 @@ function log(text){let year=state.log.at(-1);if(!year||year.age!==state.age){yea
 function alter(changes={}){for(const [stat,value]of Object.entries(changes))state.stats[stat]=clamp(state.stats[stat]+value)}
 function award(name){if(!state.achievements.includes(name)){state.achievements.push(name);log('Achievement unlocked: '+name+'.');notify(name)}}
 function latest(){requestAnimationFrame(()=>$('journal').scrollTop=$('journal').scrollHeight)}
-function render(){const face=!state.alive?'memory':state.age<5?'baby':state.age<13?'person':state.gender==='Female'?(state.age>65?'person':'person'):(state.age>65?'person':'person');$('profile').innerHTML='<div class="avatar">'+gameIcon(face)+'</div><div class="identity"><h1>'+safe(state.name)+(state.royal?' '+gameIcon('crown'):'')+'</h1><p>'+safe(state.alive?(state.prison?'Prisoner':state.job?.title||state.school):'A life remembered')+' · '+state.age+' '+(state.age===1?'year':'years')+'<br>'+safe(state.city)+', '+safe(state.country)+'</p></div><div class="balance"><b>'+cash(state.money)+'</b><small>BANK BALANCE</small></div>';$('journal').innerHTML=state.log.map(y=>'<article class="year"><h3>Age: '+y.age+' '+(y.age===1?'year':'years')+'</h3>'+y.lines.map(t=>'<p>'+safe(t.replace(/^\p{Extended_Pictographic}\uFE0F?\s*/u,''))+'</p>').join('')+'</article>').join('');$('stats').innerHTML=Object.entries(state.stats).map(([k,v])=>'<div class="stat"><span>'+safe(k)+'</span><div class="track"><div class="fill" style="width:'+clamp(v)+'%;background:'+(v<30?'#b84950':v<60?'#9f6a1a':'#35867a')+'"></div></div><b>'+v+'%</b></div>').join('');$('occupationLabel').textContent=state.age<18?'Education':'Occupation';persist();latest()}
+function render(){$('profile').innerHTML='<div class="avatar">'+(state.alive?avatarArt(state.appearance):gameIcon('memory'))+'</div><div class="identity"><h1>'+safe(state.name)+(state.royal?' '+gameIcon('crown'):'')+'</h1><p>'+safe(state.alive?(state.prison?'Prisoner':state.job?.title||state.school):'A life remembered')+' · '+state.age+' '+(state.age===1?'year':'years')+'<br>'+safe(state.city)+', '+safe(state.country)+'</p></div><div class="balance"><b>'+cash(state.money)+'</b><small>BANK BALANCE</small></div>';$('journal').innerHTML=state.log.map(y=>'<article class="year"><h3>Age: '+y.age+' '+(y.age===1?'year':'years')+'</h3>'+y.lines.map(t=>'<p>'+safe(t.replace(/^\p{Extended_Pictographic}\uFE0F?\s*/u,''))+'</p>').join('')+'</article>').join('');$('stats').innerHTML=Object.entries(state.stats).map(([k,v])=>'<div class="stat"><span>'+safe(k)+'</span><div class="track"><div class="fill" style="width:'+clamp(v)+'%;background:'+(v<30?'#b84950':v<60?'#9f6a1a':'#35867a')+'"></div></div><b>'+v+'%</b></div>').join('');$('occupationLabel').textContent=state.age<18?'Education':'Occupation';persist();latest()}
 function show(title,build,parent=null){if($('overlay').hidden)returnFocus=document.activeElement;handlers={};handlerId=0;backView=syncScreen(title)?null:parent;$('sheetTitle').textContent=title;$('sheetBody').innerHTML=build();$('overlay').hidden=false;$('sheetBody').scrollTop=0;document.querySelector('[data-menu="back"]').style.visibility=backView?'visible':'hidden';$('game').inert=true;const closeButton=document.querySelector('[data-menu="close"]');if(!eventOpen)closeButton.focus?.({preventScroll:true});else $('sheetBody').querySelector?.('button')?.focus({preventScroll:true})}
 function close(){if(state.awaitingName){notify('Choose your character to start.');return}if(eventOpen){notify('Choose what happens next first.');return}activeScreen=null;$('overlay').hidden=true;$('game').inert=false;handlers={};backView=null;returnFocus?.focus?.({preventScroll:true});returnFocus=null}
 function button(icon,title,description,fn){let id=++handlerId;handlers[id]=fn;return '<button class="row" data-action="'+id+'"><span class="ico">'+gameIcon(icon)+'</span><span class="text"><b>'+safe(title)+'</b><small>'+safe(description)+'</small></span>'+gameIcon('next','chev')+'</button>'}
@@ -335,7 +350,7 @@ if(!state.prison&&!state.gangWar&&!state.campaign){
 }
 const events=[['money','Lost wallet','You find a wallet containing £120 and the owner’s address.',[['Return it','I returned a lost wallet.',{Happiness:8},0],['Keep the cash','I kept the money from a lost wallet.',{Happiness:-2},120],['Leave it','I left a lost wallet where I found it.',{},0]]],['spark','An invitation','A friend invites you to a party. What will you do?',[['Go and celebrate','I had a great time at a friend’s party.',{Happiness:9},0],['Stay home and read','I stayed home with a good book.',{Smarts:5},0],['Call them instead','I had a lovely conversation with a friend.',{Happiness:5},0]]],['spark','A bright idea','You think of an app that might make everyday life easier.',[['Build a prototype','I built a prototype of my app idea.',{Smarts:7},0],['Share the idea','I discussed my idea with a friend.',{Happiness:5},0],['Save it for later','I wrote down an interesting idea.',{Smarts:2},0]]],['cloud','A difficult day','Everything seems to be going wrong. How do you respond?',[['Take a walk','I cleared my head with a long walk.',{Health:4,Happiness:5},0],['Talk to family','I opened up to my family.',{Happiness:8},0],['Learn something','I focused on learning a new skill.',{Smarts:5},0]]]];
 function annualEvent(){const e=pick(events);eventOpen=true;show('Life happens',()=>intro(e[0],e[1],e[2])+e[3].map(c=>choice(c[0],()=>{eventOpen=false;log(c[1]);alter(c[2]);state.money+=c[3];close();render()})).join(''))}
-function menu(){show('LifeBit',()=>intro('world','One life. Endless possibilities.','Choose your path. Write your story.')+button('baby','New life','Choose your name and family · age 1',newLife)+button('edit','Character editor','Change your name and attributes',editor)+button('trophy','Achievements',state.achievements.length+' unlocked',achievements)+button('target','Life challenges','Goals for your current life',challenges)+button('chart','Life summary','Wealth, milestones and legacy',summary)+button('download','Export save','Download your progress',exportSave)+button('upload','Import save','Restore a LifeBit save',importSave)+button('info','About','An independent life simulator',()=>show('About LifeBit',()=>intro('leaf','LifeBit','An independent, fictional life simulator. Not affiliated with BitLife or Candywriter. All careers and activities are free. Progress is saved in this browser.'),menu)))}
+function menu(){show('LifeBit',()=>intro('world','One life. Endless possibilities.','Choose your path. Write your story.')+button('baby','New life','Choose your name and family · age 1',newLife)+button('edit','Character editor','Change your name and attributes',editor)+button('scissors','Customise appearance','Hair, skin tone, glasses and jewellery',appearanceEditor)+button('trophy','Achievements',state.achievements.length+' unlocked',achievements)+button('target','Life challenges','Goals for your current life',challenges)+button('chart','Life summary','Wealth, milestones and legacy',summary)+button('download','Export save','Download your progress',exportSave)+button('upload','Import save','Restore a LifeBit save',importSave)+button('info','About','An independent life simulator',()=>show('About LifeBit',()=>intro('leaf','LifeBit','An independent, fictional life simulator. Not affiliated with BitLife or Candywriter. All careers and activities are free. Progress is saved in this browser.'),menu)))}
 function newLife(){
   show('Start a new life',()=>intro('baby','Your life starts at age 1',
     state.awaitingName?'Choose who you are and the family you grow up in.':'This replaces your current life. You can export it first.')+
@@ -344,7 +359,7 @@ function newLife(){
     '<label for="newGender">Gender</label><select id="newGender"><option>Male</option><option>Female</option><option>Non-binary</option></select>'+
     '<label for="newCountry">Country</label><select id="newCountry">'+Object.keys(countries).map(country=>'<option>'+country+'</option>').join('')+'</select>'+
     '<label for="newBackground">Family background</label><select id="newBackground">'+['Ordinary','Royal','Wealthy','Struggling'].map(name=>'<option>'+name+'</option>').join('')+'</select>'+
-    '<p id="originDetail">'+backgrounds.Ordinary.description+'</p><button class="primary">Begin at age 1</button></form>',state.awaitingName?null:menu);
+    '<p id="originDetail">'+backgrounds.Ordinary.description+'</p>'+appearanceControls(null,true)+'<button class="primary">Begin at age 1</button></form>',state.awaitingName?null:menu);
 }
 function editor(){show('Character editor',()=>'<form class="form" id="editorForm"><label for="editName">Name</label><input id="editName" maxlength="40" required value="'+safe(state.name)+'">'+Object.entries(state.stats).map(([k,v])=>'<label for="edit'+k+'">'+k+'</label><input id="edit'+k+'" type="range" min="0" max="100" value="'+v+'">').join('')+'<button class="primary">Save character</button></form>',menu)}
 const milestones=['School’s Out','Graduate','First Paycheque','Millionaire','Golden Years','Centenarian','Wedding Bells','Proud Parent','Homeowner','Star Power','Business Owner','Master of Magic','Freedom','A New Generation','Gang Member','Gang Leader','Gang War Victor','War General','Conqueror','Creator Award','Case Closed','Scholarship Winner','School Champion','Season Champion'];
@@ -419,9 +434,9 @@ function activities(){
     return button(icon,name,description,open);
   }).join('')).join(''),menu);
 }
-function activityList(title,list){show(title,()=>list.map((a,i)=>activity(a[0],a[1],cash(a[3])+' · '+a[2],a[4],a[5],a[3],title+'-'+i,a[6]||0)).join(''),activities)}
+function activityList(title,list,extra=()=> ''){show(title,()=>extra()+list.map((a,i)=>activity(a[0],a[1],cash(a[3])+' · '+a[2],a[4],a[5],a[3],title+'-'+i,a[6]||0)).join(''),activities)}
 function mindBody(){show('Mind and body',()=>activity('sport','Gym','£20 · health +7','I exercised at the gym.',{Health:7,Happiness:3},20,'gym',12)+activity('walk','Walk','Free · health +4','I went for a walk.',{Health:4,Happiness:3},0,'walk',5)+activity('brain','Meditate','Free · happiness +6','I meditated.',{Happiness:6},0,'meditate',8)+activity('book','Read a book','Free · smarts +6','I finished an interesting book.',{Smarts:6},0,'book',5)+activity('book','Library','Free · smarts +4','I spent time at the library.',{Smarts:4},0,'library',6)+activity('sport','Martial arts','£100 · health +6','I practised martial arts.',{Health:6},100,'martial',8)+button('music','Music lessons','Improve singing or an instrument',()=>show('Music lessons',()=>['Singing','Guitar','Piano','Drums','Violin'].map(n=>button('music',n,'£100 · improve skill',()=>action('I took a '+n.toLowerCase()+' lesson.',{Smarts:2},100,'lesson-'+n,3,6,()=>state.skills[n]=clamp((state.skills[n]||0)+random(8,15))))).join(''),mindBody)),activities)}
-function appearance(){activityList('Appearance',[['scissors','Hair salon','looks +5',40,'I tried a new hairstyle.',{Looks:5,Happiness:3},10],['scissors','Spa','happiness +8',100,'I enjoyed a spa day.',{Happiness:8,Looks:3},16],['medical','Dental care','looks +5',200,'I had a dental treatment.',{Looks:5,Health:2},16],['spark','Cosmetic procedure','looks +15',3000,'I underwent a cosmetic procedure.',{Looks:15,Health:-3},18]])}
+function appearance(){activityList('Appearance',[['scissors','Hair salon','looks +5',40,'I tried a new hairstyle.',{Looks:5,Happiness:3},10],['scissors','Spa','happiness +8',100,'I enjoyed a spa day.',{Happiness:8,Looks:3},16],['medical','Dental care','looks +5',200,'I had a dental treatment.',{Looks:5,Health:2},16],['spark','Cosmetic procedure','looks +15',3000,'I underwent a cosmetic procedure.',{Looks:15,Health:-3},18]],()=>button('scissors','Customise your look','Edit your character’s appearance',()=>appearanceEditor(appearance)))}
 function healthcare(){activityList('Healthcare',[['medical','Doctor','health +15',100,'I visited the doctor.',{Health:15}],['sofa','Therapy','happiness +12',150,'I talked to a therapist.',{Happiness:12},12],['leaf','Alternative medicine','health +2',80,'I tried a wellness treatment.',{Health:2,Happiness:4},18],['medical','Rehabilitation','health +20',2000,'I completed rehabilitation.',{Health:20,Happiness:8},18]])}
 function travel(){show('Travel',()=>activity('sun','Holiday','£1,200 · happiness +15','I enjoyed a holiday abroad.',{Happiness:15},1200,'holiday',18)+activity('boat','Cruise','£2,500 · happiness +20','I took a memorable cruise.',{Happiness:20},2500,'cruise',18)+section('EMIGRATE · £2,000')+Object.keys(countries).filter(c=>c!==state.country).map(c=>button('world',c,'Move abroad and leave your current job',()=>{if(state.record){notify('Your visa application was declined.');return}if(action('I emigrated to '+c+'.',{Happiness:8},2000,'emigrate',1,18,()=>{state.country=c;state.city=countries[c];state.job=null;state.campaign=null;}))close()})).join(''),activities)}
 function pets(){show('Pets',()=>['Dog','Cat','Rabbit','Parrot','Horse'].map((p,i)=>button('paw',p,cash([150,100,40,250,2500][i]),()=>{let name=pick(['Milo','Luna','Charlie','Coco','Pepper']);if(action('I adopted a '+p.toLowerCase()+' named '+name+'.',{Happiness:12},[150,100,40,250,2500][i],'',1,12,()=>state.people.push({name,role:'Pet',age:1,bond:75})))relationships()})).join(''),activities)}
@@ -459,6 +474,7 @@ function lifeProgress(){
 }
 function normalizeLife(life){
   life.progress={...lifeProgress(),...(life.progress||{})};
+  life.appearance=cleanAppearance(life.appearance);
   if(!Object.hasOwn(backgrounds,life.background))life.background=life.royal?'Royal':'Ordinary';
   return life;
 }
@@ -734,13 +750,138 @@ function closePoliceCase(){
   }))policeMenu();
 }
 
+const skinTones = {
+  porcelain:['Porcelain','#f5d6bd','#be846c'], fair:['Fair','#edbc9e','#ac7259'],
+  peach:['Peach','#e6a37d','#a9654a'], honey:['Honey','#c99061','#885335'],
+  golden:['Golden brown','#b5784e','#76482e'], warm:['Warm brown','#945c40','#613823'],
+  deep:['Deep brown','#6e422f','#48291e'], rich:['Rich deep brown','#4d3028','#321d19']
+};
+const hairColors = {
+  black:['Black','#201d24'], brown:['Dark brown','#46302a'], chestnut:['Chestnut','#78513a'],
+  blonde:['Blonde','#d2a95e'], auburn:['Auburn','#a94e3f'], silver:['Silver','#abb3c3'],
+  teal:['Teal','#257f80'], violet:['Violet','#8058a4']
+};
+const accessoryColors = {
+  black:['Black','#283243'], gold:['Gold','#d89e2d'], silver:['Silver','#bccadc'],
+  rose:['Rose gold','#c98479'], blue:['Blue','#4a81cf'], red:['Red','#b94a5b']
+};
+const frontCap='M35 57V45C35 25 48 16 64 16S93 28 93 48V57L86 52V43C77 46 67 45 60 41C55 48 47 51 42 51V58Z';
+const taperSides='M34 63L34 47L42 46V60L38 63ZM94 63V47L86 46V60L90 63Z';
+const curlDots=(points, fill='currentColor')=>points.map(([cx,cy,r])=>'<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="'+fill+'"/>').join('');
+const hairstyleArt = {
+  bald:{name:'Bald'},
+  buzz:{name:'Buzz cut',front:'<path fill="currentColor" d="M35 57V46a29 29 0 0 1 58 0v11l-7-3V45c-11-10-33-10-44 0v9Z"/>'},
+  lowTaper:{name:'Low taper fade',front:'<path fill="currentColor" opacity=".48" d="'+taperSides+'"/><path fill="currentColor" d="M36 51V41c0-17 12-24 28-24 17 0 28 9 28 25v9l-8-4v-4H44v4Z"/>'},
+  midTaper:{name:'Mid taper fade',front:'<path fill="currentColor" opacity=".33" d="'+taperSides+'"/><path fill="currentColor" d="M35 45V38c0-15 13-24 29-24 18 0 29 10 29 26v5l-10-5H45Z"/><path d="M41 42v9m46-9v9" stroke="currentColor" opacity=".55" stroke-width="3"/>'},
+  highFade:{name:'High fade',front:'<path fill="currentColor" opacity=".24" d="'+taperSides+'"/><path fill="currentColor" d="M37 39V23q27-18 54 0v16l-10-3H47Z"/>'},
+  afro:{name:'Rounded afro',back:'<path d="M31 78C22 79 15 70 18 60C8 55 12 41 20 37C16 29 23 19 31 18C32 9 43 6 51 10C56 2 69 3 75 9C84 5 94 11 96 18C104 19 111 27 107 36C118 42 117 55 110 60C114 70 105 80 96 78Z" fill="currentColor"/>',front:'<path fill="currentColor" d="M28 44q8-16 36-16t36 16l-10 6-7-5-9 2-9-4-10 4-9-2-8 5Z"/>'},
+  afroTaper:{name:'Afro taper',front:curlDots([[41,35,11],[47,24,12],[59,20,12],[72,20,13],[83,25,12],[88,35,10],[63,32,12]])+'<path fill="currentColor" opacity=".42" d="'+taperSides+'"/>'},
+  curls:{name:'Curly top',front:curlDots([[40,42,8],[45,30,9],[55,24,10],[66,23,10],[78,26,10],[86,34,9],[89,43,7],[58,34,10],[73,36,10]])+'<path fill="currentColor" opacity=".5" d="'+taperSides+'"/>'},
+  twists:{name:'Two-strand twists',front:'<path fill="currentColor" d="'+frontCap+'"/><g fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round"><path d="M42 32c-10 6 4 12-6 19s3 12-3 20m15-44c-9 7 8 13-1 22s4 11-1 17m12-42c-9 8 7 13 0 22s4 10 1 15m9-36c7 8-5 13 2 22s-4 9-1 15m10-36c7 8-5 15 3 23s-4 9 0 15m6-32c8 8-2 12 5 20s-2 10 2 17"/></g>'},
+  locs:{name:'Shoulder-length locs',back:'<path fill="currentColor" d="M31 37q4-23 33-23t33 23l9 61-11 2-6-16-2 18h-9l-3-21-18 1-4 20h-8l-2-18-6 15-12-2Z"/>',front:'<path fill="currentColor" d="'+frontCap+'"/><path stroke="currentColor" stroke-width="6" stroke-linecap="round" fill="none" d="m39 34-7 35 1 23m13-64-7 29m45-30 7 35 1 20m-2-41 8 25 3 24"/>'},
+  cornrows:{name:'Cornrows',front:'<path fill="currentColor" opacity=".44" d="'+taperSides+'"/><path stroke="currentColor" stroke-width="4" fill="none" stroke-linecap="round" d="M35 52q0-29 21-33M44 47q1-27 16-30m-6 29q0-24 10-31m1 30V16m10 29q-1-23-7-28m15 31q0-24-11-30m21 34q-1-28-17-32"/>'},
+  braids:{name:'Box braids',back:'<path fill="currentColor" d="M31 36q8-23 33-23t33 23l8 56-15 13-7-24H44l-6 24-15-12Z"/>',front:'<path fill="currentColor" d="'+frontCap+'"/><g stroke="currentColor" fill="none" stroke-width="4" stroke-linecap="round"><path d="m44 29-9 32-1 42m14-67-4 26-2 36m43-69 9 32 1 42M80 36l4 26 2 36"/></g><path d="M35 87h7m45 2h8" stroke="#d29959" stroke-width="3"/>'},
+  waves:{name:'360 waves',front:'<path fill="currentColor" d="M35 53v-9C35 26 48 19 64 19s29 8 29 25v9l-8-5H43Z"/><path d="M43 39q9-11 21-8t21 6m-37 5q9-6 17-4l15 4m-29-11q12-5 23-1" fill="none" stroke="#fff" opacity=".33" stroke-width="1.5"/>'},
+  sidePart:{name:'Side part',front:'<path fill="currentColor" d="M34 59v-16c0-20 14-28 30-28s30 11 30 31v12l-8-4V43c-8-2-16-8-21-15-8 12-14 15-24 19v10Z"/><path d="M65 27q-8 15-23 18" fill="none" stroke="#fff" opacity=".3" stroke-width="2"/>'},
+  longStraight:{name:'Long straight hair',back:'<path fill="currentColor" d="M29 52c0-25 12-39 35-39s35 14 35 39l4 45-18 4-9-22H49l-7 23-16-5Z"/>',front:'<path fill="currentColor" d="M31 72V49c0-22 13-35 33-35s33 13 33 35v23l-9-9V49Q74 42 64 27Q54 42 40 49v14Z"/>'},
+  bob:{name:'Bob cut',back:'<path fill="currentColor" d="M30 40q3-26 34-26t34 26l5 43q-10 9-28 1H52q-17 8-27-1Z"/>',front:'<path fill="currentColor" d="M31 70V45q0-28 33-28t33 28v25l-8-7-2-19q-13 4-27-11-7 13-19 16l-2 14Z"/>'},
+  bun:{name:'Top bun',back:'<circle cx="64" cy="17" r="13" fill="currentColor"/>',front:'<path fill="currentColor" d="M35 58V46c0-16 12-25 29-25s29 9 29 25v12l-8-6v-6q-13-5-21-15-8 10-21 15v7Z"/>'},
+  mullet:{name:'Modern mullet',back:'<path d="M31 42q4-26 33-26t33 26l7 45-14 9-12-14-30 0-12 14-12-9Z" fill="currentColor"/>',front:'<path fill="currentColor" d="M34 54V35c0-11 13-19 30-19 15 0 31 10 31 23v13l-10-8q-13 1-21-9-8 13-23 10v10Z"/>'}
+};
+const faceShapes={oval:['Oval','M38 49C38 33 48 28 64 28S90 33 90 49v22c0 15-13 27-26 27S38 86 38 71Z'], round:['Round','M36 52C36 34 48 28 64 28S92 34 92 52v18a28 25 0 0 1-56 0Z'], square:['Square','M38 48c0-15 11-20 26-20s26 5 26 20v28q0 11-12 18l-14 4-14-4q-12-7-12-18Z']};
+const beardArt={
+  none:['Clean-shaven',''],
+  stubble:['Stubble','<path d="M42 74q3 18 22 23 19-5 22-23l-10 9-12 2-12-2Z" fill="currentColor" opacity=".35"/>'],
+  goatee:['Goatee','<path d="M57 80q7 6 14 0l2 12-9 6-9-6Z" fill="currentColor"/>'],
+  beard:['Full beard','<path d="M39 62l7 8 4 10 8-3 6 5 6-5 8 3 4-10 7-8v19c-4 11-14 20-25 21-11-1-21-10-25-21Z" fill="currentColor"/>'],
+  moustache:['Moustache','<path fill="currentColor" d="M53 78q0-8 11-6 11-2 11 6-5 2-11-1-6 3-11 1Z"/>'],
+  chinstrap:['Chinstrap','<path d="M40 66v9q2 16 24 24 22-8 24-24v-9" fill="none" stroke="currentColor" stroke-width="4"/>']
+};
+const glassesArt={
+  none:['None',''],
+  round:['Round frames','<circle cx="51" cy="59" r="9"/><circle cx="77" cy="59" r="9"/>'],
+  square:['Square frames','<rect x="41" y="52" width="19" height="14" rx="2"/><rect x="68" y="52" width="19" height="14" rx="2"/>'],
+  aviator:['Aviators','<path d="M41 52h19v9q-3 9-11 7-7-1-8-16Zm46 0H68v9q3 9 11 7 7-1 8-16Z"/>'],
+  shades:['Sunglasses','<path fill="currentColor" d="M41 52h19v9q-2 7-9 7-8 0-10-16Zm46 0H68v9q2 7 9 7 8 0 10-16Z"/><path stroke="#fff" opacity=".4" d="m46 57 7-2m20 2 7-2"/>']
+};
+const earringArt={
+  none:['None',''],
+  studs:['Studs','<circle cx="36" cy="72" r="2.7" fill="currentColor"/><circle cx="92" cy="72" r="2.7" fill="currentColor"/>'],
+  hoops:['Hoops','<g stroke="currentColor" stroke-width="2.6" fill="none"><ellipse cx="35" cy="76" rx="3.5" ry="7"/><ellipse cx="93" cy="76" rx="3.5" ry="7"/></g>'],
+  single:['Single hoop','<ellipse cx="35" cy="76" rx="4" ry="7" stroke="currentColor" stroke-width="2.6" fill="none"/>'],
+  drops:['Drop earrings','<g fill="currentColor"><path d="m36 71 4 7-4 5-4-5Zm56 0 4 7-4 5-4-5Z"/></g>']
+};
+const necklaceArt={
+  none:['None',''],
+  chain:['Chain','<path d="M45 99q19 21 38 0" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>'],
+  cuban:['Cuban chain','<path d="M44 99q20 24 40 0" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/><path d="M44 99q20 24 40 0" fill="none" stroke="#fff" opacity=".44" stroke-width="1.5" stroke-dasharray="2 3"/>'],
+  pendant:['Pendant','<path d="M45 98q19 24 38 0" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="m64 108 5 5-5 6-5-6Z" fill="currentColor"/>'],
+  pearls:['Pearl necklace','<path d="M45 98q19 18 38 0" fill="none" stroke="#fff8eb" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 5"/>']
+};
+const appearanceFields={
+  skin:[skinTones,'honey','Skin tone'], face:[faceShapes,'oval','Face shape'],
+  hair:[hairstyleArt,'lowTaper','Hairstyle'], hairColor:[hairColors,'black','Hair colour'],
+  facialHair:[beardArt,'none','Facial hair'], glasses:[glassesArt,'none','Glasses'],
+  frames:[accessoryColors,'black','Frame colour'], earrings:[earringArt,'none','Earrings'],
+  necklace:[necklaceArt,'none','Necklace'], metal:[accessoryColors,'gold','Jewellery colour']
+};
+function cleanAppearance(value){
+  return Object.fromEntries(Object.entries(appearanceFields).map(([field,[options,defaultValue]])=>{
+    const selected=value?.[field];
+    return [field,typeof selected==='string'&&Object.hasOwn(options,selected)?selected:defaultValue];
+  }));
+}
+function avatarArt(value){
+  const a=cleanAppearance(value), [,skin,shade]=skinTones[a.skin], [,hair]=hairColors[a.hairColor], [,frames]=accessoryColors[a.frames], [,metal]=accessoryColors[a.metal];
+  const style=hairstyleArt[a.hair];
+  return '<svg class="portrait-svg" viewBox="0 0 128 128" aria-hidden="true" focusable="false">'+
+    '<rect width="128" height="128" rx="26" fill="#dfeefa"/><circle cx="99" cy="33" r="29" fill="#edf6ff"/>'+
+    '<g color="'+hair+'">'+(style.back||'')+'</g>'+
+    '<path d="M17 128v-8q2-22 31-24h32q29 2 31 24v8Z" fill="#24577e"/>'+
+    '<path d="M54 87h20v13q-10 10-20 0Z" fill="'+skin+'" stroke="'+shade+'" stroke-width="1.1"/>'+
+    '<ellipse cx="38" cy="64" rx="6" ry="9" fill="'+skin+'" stroke="'+shade+'"/><ellipse cx="90" cy="64" rx="6" ry="9" fill="'+skin+'" stroke="'+shade+'"/>'+
+    '<path d="'+faceShapes[a.face][1]+'" fill="'+skin+'" stroke="'+shade+'" stroke-width="1.15"/>'+
+    '<path d="M46 53q5-3 11 0m14 0q6-3 11 0" fill="none" stroke="'+hair+'" stroke-width="2.2" stroke-linecap="round"/>'+
+    '<circle cx="52" cy="59" r="2.65" fill="#222333"/><circle cx="76" cy="59" r="2.65" fill="#222333"/>'+
+    '<path d="m64 61-3 9 5 1m-10 9q8 5 16 0" fill="none" stroke="'+shade+'" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>'+
+    '<g color="'+hair+'">'+beardArt[a.facialHair][1]+(style.front||'')+'</g>'+
+    (a.glasses==='none'?'':'<g color="'+frames+'" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">'+glassesArt[a.glasses][1]+'<path d="M60 58q4-3 8 0m-28-2-4-2m52 2 4-2"/></g>')+
+    '<g color="'+metal+'">'+earringArt[a.earrings][1]+necklaceArt[a.necklace][1]+'</g></svg>';
+}
+function appearanceControls(value, onboarding=false){
+  const a=cleanAppearance(value);
+  const groups=[['Face and hair',['skin','face','hair','hairColor','facialHair']],['Accessories',['glasses','frames','earrings','necklace','metal']]];
+  const fields=groups.map(([heading,keys])=>'<fieldset class="appearance-group"><legend>'+heading+'</legend><div class="appearance-grid">'+
+    keys.map(key=>{
+      const [options,,label]=appearanceFields[key], id='appearance-'+key;
+      return '<div><label for="'+id+'">'+label+'</label><select id="'+id+'" data-appearance="'+key+'">'+
+        Object.entries(options).map(([v,entry])=>'<option value="'+v+'"'+(v===a[key]?' selected':'')+'>'+(entry.name||entry[0])+'</option>').join('')+'</select></div>';
+    }).join('')+'</div></fieldset>').join('');
+  const portrait='<div class="appearance-preview"><div data-avatar-preview role="img" aria-label="Character preview">'+avatarArt(a)+'</div></div>';
+  return '<section class="appearance-controls" aria-label="Appearance">'+portrait+
+    (onboarding?'<details><summary>Customise appearance</summary>'+fields+'</details>':fields)+'</section>';
+}
+function readAppearance(form){
+  return cleanAppearance(Object.fromEntries(Array.from(form.querySelectorAll('[data-appearance]'),control=>[control.dataset.appearance,control.value])));
+}
+function appearanceEditor(parent=menu){
+  show('Appearance',()=>'<form class="form appearance-form" id="appearanceForm">'+appearanceControls(state.appearance)+
+    '<div class="appearance-actions"><button class="primary" type="submit">Save appearance</button></div></form>',parent);
+}
+
 const menus={menu,occupation,assets,relationships,activities,achievements,latest,age:ageUp,close,back:()=>{if(!eventOpen&&backView)backView()}};
 document.addEventListener('click',e=>{const target=e.target.closest('button');if(!target)return;if(target.dataset.tab){openScreen(target.dataset.tab);return}if(target.dataset.menu){const name=target.dataset.menu;if(eventOpen&&!['close','back'].includes(name)){notify('Choose what happens next first.');return}if(Object.hasOwn(screenTitles,name))openScreen(name);else menus[name]?.()}else if(target.dataset.action)handlers[target.dataset.action]?.()});
 document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='newLifeForm'){const first=$('newFirst').value.trim(),last=$('newLast').value.trim();
 if(!first||!last){notify('Enter a first and last name.');return}
 state=fresh(first+' '+last,$('newCountry').value,$('newGender').value,1,$('newBackground').value,last);
-eventOpen=false;close();render()}if(e.target.id==='editorForm'){state.name=$('editName').value.trim()||state.name;for(const k of Object.keys(state.stats))state.stats[k]=Number($('edit'+k).value);close();render()}});
-document.addEventListener('change',event=>{if(event.target.id==='newBackground')$('originDetail').textContent=backgrounds[event.target.value].description});
+state.appearance=readAppearance(e.target);eventOpen=false;close();render()}if(e.target.id==='appearanceForm'){state.appearance=readAppearance(e.target);close();render();notify('Appearance saved.')}if(e.target.id==='editorForm'){state.name=$('editName').value.trim()||state.name;for(const k of Object.keys(state.stats))state.stats[k]=Number($('edit'+k).value);close();render()}});
+document.addEventListener('change',event=>{
+  if(event.target.id==='newBackground')$('originDetail').textContent=backgrounds[event.target.value].description;
+  if(event.target.matches('[data-appearance]')){
+    const form=event.target.form, preview=form?.querySelector('[data-avatar-preview]');
+    if(preview)preview.innerHTML=avatarArt(readAppearance(form));
+  }
+});
 const editable = element => element?.closest?.('input, textarea, [contenteditable="true"]');
 for(const eventName of ['contextmenu','selectstart','dragstart']){
   document.addEventListener(eventName,event=>{
@@ -751,7 +892,7 @@ document.addEventListener('keydown',event=>{
   if($('overlay').hidden)return;
   if(event.key==='Escape')close();
   if(event.key!=='Tab')return;
-  const controls=[...$('overlay').querySelectorAll('button,input,select')].filter(el=>!el.disabled&&el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden');
+  const controls=[...$('overlay').querySelectorAll('button,input,select,summary')].filter(el=>!el.disabled&&el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden');
   const first=controls[0],last=controls.at(-1);
   if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus()}
   else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus()}
