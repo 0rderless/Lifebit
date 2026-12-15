@@ -143,6 +143,10 @@ nav .age{box-shadow:0 4px 12px #14334952,inset 0 1px 1px #d8facc}
 .appearance-grid select{padding-inline:7px;margin-bottom:9px}
 .appearance-actions{position:sticky;bottom:0;background:#fff;padding:6px 0 calc(6px + env(safe-area-inset-bottom))}
 @media(max-height:480px){.appearance-preview [data-avatar-preview]{width:76px;height:76px}}
+.person-portrait{width:92px;height:92px;margin:0 auto 10px;border-radius:21px;overflow:hidden;display:grid;place-items:center;background:#eaf3fc}
+.person-portrait>.icon{width:43px;height:43px}
+.ico:has(.portrait-svg){overflow:hidden}
+.appearance-age-note{color:var(--muted);font-size:13px;margin:5px 0 12px}
 </style>
 </head>
 <body>
@@ -295,7 +299,7 @@ function latest(){requestAnimationFrame(()=>$('journal').scrollTop=$('journal').
 function render(){$('profile').innerHTML='<div class="avatar">'+(state.alive?avatarArt(state.appearance):gameIcon('memory'))+'</div><div class="identity"><h1>'+safe(state.name)+(state.royal?' '+gameIcon('crown'):'')+'</h1><p>'+safe(state.alive?(state.prison?'Prisoner':state.job?.title||state.school):'A life remembered')+' · '+state.age+' '+(state.age===1?'year':'years')+'<br>'+safe(state.city)+', '+safe(state.country)+'</p></div><div class="balance"><b>'+cash(state.money)+'</b><small>BANK BALANCE</small></div>';$('journal').innerHTML=state.log.map(y=>'<article class="year"><h3>Age: '+y.age+' '+(y.age===1?'year':'years')+'</h3>'+y.lines.map(t=>'<p>'+safe(t.replace(/^\p{Extended_Pictographic}\uFE0F?\s*/u,''))+'</p>').join('')+'</article>').join('');$('stats').innerHTML=Object.entries(state.stats).map(([k,v])=>'<div class="stat"><span>'+safe(k)+'</span><div class="track"><div class="fill" style="width:'+clamp(v)+'%;background:'+(v<30?'#b84950':v<60?'#9f6a1a':'#35867a')+'"></div></div><b>'+v+'%</b></div>').join('');$('occupationLabel').textContent=state.age<18?'Education':'Occupation';persist();latest()}
 function show(title,build,parent=null){if($('overlay').hidden)returnFocus=document.activeElement;handlers={};handlerId=0;backView=syncScreen(title)?null:parent;$('sheetTitle').textContent=title;$('sheetBody').innerHTML=build();$('overlay').hidden=false;$('sheetBody').scrollTop=0;document.querySelector('[data-menu="back"]').style.visibility=backView?'visible':'hidden';$('game').inert=true;const closeButton=document.querySelector('[data-menu="close"]');if(!eventOpen)closeButton.focus?.({preventScroll:true});else $('sheetBody').querySelector?.('button')?.focus({preventScroll:true})}
 function close(){if(state.awaitingName){notify('Choose your character to start.');return}if(eventOpen){notify('Choose what happens next first.');return}activeScreen=null;$('overlay').hidden=true;$('game').inert=false;handlers={};backView=null;returnFocus?.focus?.({preventScroll:true});returnFocus=null}
-function button(icon,title,description,fn){let id=++handlerId;handlers[id]=fn;return '<button class="row" data-action="'+id+'"><span class="ico">'+gameIcon(icon)+'</span><span class="text"><b>'+safe(title)+'</b><small>'+safe(description)+'</small></span>'+gameIcon('next','chev')+'</button>'}
+function button(icon,title,description,fn,portrait=''){let id=++handlerId;handlers[id]=fn;return '<button class="row" data-action="'+id+'" ><span class="ico">'+(portrait||gameIcon(icon))+'</span><span class="text"><b>'+safe(title)+'</b><small>'+safe(description)+'</small></span>'+gameIcon('next','chev')+'</button>'}
 function choice(title,fn){let id=++handlerId;handlers[id]=fn;return '<button class="choice" data-action="'+id+'">'+safe(title)+'</button>'}
 const section=t=>'<div class="section">'+safe(t)+'</div>';
 const intro=(icon,title,text)=>'<div class="intro"><span class="big">'+icon+'</span><h3>'+safe(title)+'</h3>'+safe(text)+'</div>';
@@ -350,7 +354,7 @@ if(!state.prison&&!state.gangWar&&!state.campaign){
 }
 const events=[['money','Lost wallet','You find a wallet containing £120 and the owner’s address.',[['Return it','I returned a lost wallet.',{Happiness:8},0],['Keep the cash','I kept the money from a lost wallet.',{Happiness:-2},120],['Leave it','I left a lost wallet where I found it.',{},0]]],['spark','An invitation','A friend invites you to a party. What will you do?',[['Go and celebrate','I had a great time at a friend’s party.',{Happiness:9},0],['Stay home and read','I stayed home with a good book.',{Smarts:5},0],['Call them instead','I had a lovely conversation with a friend.',{Happiness:5},0]]],['spark','A bright idea','You think of an app that might make everyday life easier.',[['Build a prototype','I built a prototype of my app idea.',{Smarts:7},0],['Share the idea','I discussed my idea with a friend.',{Happiness:5},0],['Save it for later','I wrote down an interesting idea.',{Smarts:2},0]]],['cloud','A difficult day','Everything seems to be going wrong. How do you respond?',[['Take a walk','I cleared my head with a long walk.',{Health:4,Happiness:5},0],['Talk to family','I opened up to my family.',{Happiness:8},0],['Learn something','I focused on learning a new skill.',{Smarts:5},0]]]];
 function annualEvent(){const e=pick(events);eventOpen=true;show('Life happens',()=>intro(e[0],e[1],e[2])+e[3].map(c=>choice(c[0],()=>{eventOpen=false;log(c[1]);alter(c[2]);state.money+=c[3];close();render()})).join(''))}
-function menu(){show('LifeBit',()=>intro('world','One life. Endless possibilities.','Choose your path. Write your story.')+button('baby','New life','Choose your name and family · age 1',newLife)+button('edit','Character editor','Change your name and attributes',editor)+button('scissors','Customise appearance','Hair, skin tone, glasses and jewellery',appearanceEditor)+button('trophy','Achievements',state.achievements.length+' unlocked',achievements)+button('target','Life challenges','Goals for your current life',challenges)+button('chart','Life summary','Wealth, milestones and legacy',summary)+button('download','Export save','Download your progress',exportSave)+button('upload','Import save','Restore a LifeBit save',importSave)+button('info','About','An independent life simulator',()=>show('About LifeBit',()=>intro('leaf','LifeBit','An independent, fictional life simulator. Not affiliated with BitLife or Candywriter. All careers and activities are free. Progress is saved in this browser.'),menu)))}
+function menu(){show('LifeBit',()=>intro('world','One life. Endless possibilities.','Choose your path. Write your story.')+button('baby','New life','Choose your name and family · age 1',newLife)+button('edit','Character editor','Change your name and attributes',editor)+button('scissors','Customise appearance','Hair, skin tone, glasses and jewellery',appearanceEditor)+button('trophy','Achievements',state.achievements.length+' unlocked',achievements)+button('target','Life challenges','Goals for your current life',challenges)+button('chart','Life summary','Wealth, milestones and legacy',summary)+button('download','Export save','Download your progress',exportSave)+button('upload','Import save','Restore a LifeBit save',importSave)+(state.alive?button('memory','End this life','View your legacy, continue as a child, or start again',confirmEndLife):'')+button('info','About','An independent life simulator',()=>show('About LifeBit',()=>intro('leaf','LifeBit','An independent, fictional life simulator. Not affiliated with BitLife or Candywriter. All careers and activities are free. Progress is saved in this browser.'),menu)))}
 function newLife(){
   show('Start a new life',()=>intro('baby','Your life starts at age 1',
     state.awaitingName?'Choose who you are and the family you grow up in.':'This replaces your current life. You can export it first.')+
@@ -402,13 +406,13 @@ function relationshipGroups(){
   return groups.map(([name,roles])=>{
     const rows=state.people.map((p,i)=>roles.includes(p.role)?button(
       p.role==='Pet'?'paw':['Partner','Spouse'].includes(p.role)?'heart':'person',
-      p.name,p.role+' · age '+p.age+' · bond '+p.bond+'%',()=>person(i)
+      p.name,p.role+' · age '+p.age+' · bond '+p.bond+'%',()=>person(i),personPortrait(p)
     ):'').join('');
     return rows?section(name)+rows:'';
   }).join('');
 }
 function meet(role){if(!adult(role==='Classmate'?6:role==='Coworker'?18:3))return;if(action('I made a new '+role.toLowerCase()+'.',{Happiness:4},0,'meet',2,0,()=>state.people.push({name:pick(names),role,age:state.age,bond:55})))relationships()}
-function person(i){const p=state.people[i];if(!p)return relationships();show(p.name,()=>intro(p.role==='Pet'?'paw':'person',p.name,p.role+' · '+p.age+' years old')+meter('Relationship',p.bond)+[['chat','Spend time',0,10],['gift','Give a gift',50,15],['heart','Compliment',0,8],['chat','Argue',0,-20]].map(([icon,title,cost,bond],n)=>button(icon,title,cost?cash(cost):'Spend time together',()=>{if(action('I chose to '+title.toLowerCase()+' with '+p.name+'.',{Happiness:bond<0?-5:4},cost,'person-'+i+'-'+n,1,0,()=>p.bond=clamp(p.bond+bond)))person(i)})).join('')+(p.role==='Partner'?button('gem','Propose and marry','£500 · bond 65% required',()=>{if(p.bond<65){notify('Build a stronger relationship first.');return}if(action('I married '+p.name+'.',{Happiness:20},500,'marry',1,18,()=>{p.role='Spouse';award('Wedding Bells')}))person(i)}):'')+(['Partner','Spouse'].includes(p.role)?button('baby','Have a child','Grow your family',()=>haveChild(false))+button('heart',p.role==='Spouse'?'Divorce':'Break up','A divorce divides your cash balance',()=>{if(action('My relationship with '+p.name+' ended.',{Happiness:-12},0,'breakup',1,18,()=>{if(p.role==='Spouse')state.money=Math.round(state.money*.5);p.role='Ex';p.bond=15}))relationships()}):'')+(p.role==='Pet'?activity('medical','Visit the vet','£120 · care for your pet','I took '+p.name+' to the vet.',{Happiness:3},120,'vet-'+i):''),relationships)}
+function person(i){const p=state.people[i];if(!p)return relationships();show(p.name,()=>personIntro(p,p.role+' · '+p.age+' years old')+meter('Relationship',p.bond)+(p.role==='Pet'?'':meter('Looks',relativeLook(p).looks))+[['chat','Spend time',0,10],['gift','Give a gift',50,15],['heart','Compliment',0,8],['chat','Argue',0,-20]].map(([icon,title,cost,bond],n)=>button(icon,title,cost?cash(cost):'Spend time together',()=>{if(action('I chose to '+title.toLowerCase()+' with '+p.name+'.',{Happiness:bond<0?-5:4},cost,'person-'+i+'-'+n,1,0,()=>p.bond=clamp(p.bond+bond)))person(i)})).join('')+(p.role==='Partner'?button('gem','Propose and marry','£500 · bond 65% required',()=>{if(p.bond<65){notify('Build a stronger relationship first.');return}if(action('I married '+p.name+'.',{Happiness:20},500,'marry',1,18,()=>{p.role='Spouse';award('Wedding Bells')}))person(i)}):'')+(['Partner','Spouse'].includes(p.role)?button('baby','Have a child','Grow your family',()=>haveChild(false))+button('heart',p.role==='Spouse'?'Divorce':'Break up','A divorce divides your cash balance',()=>{if(action('My relationship with '+p.name+' ended.',{Happiness:-12},0,'breakup',1,18,()=>{if(p.role==='Spouse')state.money=Math.round(state.money*.5);p.role='Ex';p.bond=15}))relationships()}):'')+(p.role==='Pet'?activity('medical','Visit the vet','£120 · care for your pet','I took '+p.name+' to the vet.',{Happiness:3},120,'vet-'+i):''),relationships)}
 function love(){show('Love and family',()=>button('heart','Find a date','Meet someone new',date)+button('baby','Try for a baby','£500 · requires a partner',()=>haveChild(false))+button('baby','Adopt a child','£5,000 · requires a clean record',()=>haveChild(true))+button('medical','Fertility treatment','£3,000 · requires a partner',()=>haveChild(false,true)),relationships)}
 function date(){if(!adult()||!free())return;if(state.people.some(p=>['Partner','Spouse'].includes(p.role))){notify('You already have a partner.');return}const p={name:pick(names),age:Math.max(18,state.age+random(-2,5)),role:'Partner',bond:65};show('A possible connection',()=>intro('heart',p.name,p.age+' years old · '+pick(['Book lover','Music enthusiast','Adventurous cook','Aspiring artist']))+button('heart','Ask them out','Take a chance on love',()=>{if(action('I started dating '+p.name+'.',{Happiness:12},0,'date',1,18,()=>state.people.push(p)))relationships()})+button('hand','Keep looking','Meet someone else',date),love)}
 function haveChild(adopt,fertility=false){if(!adult()||!free())return;if(!adopt&&!state.people.some(p=>['Partner','Spouse'].includes(p.role))){notify('Find a partner first, or choose adoption.');return}if(adopt&&state.record){notify('Your adoption application was declined.');return}if(!adopt&&state.age>55){notify('Consider adoption to grow your family.');return}if(action('I welcomed a child into my family.',{Happiness:15},adopt?5000:fertility?3000:500,'child',1,18,()=>{state.people.push({name:pick(['Noah','Amelia','Leo','Isla','Oliver','Ava'])+' '+state.name.split(' ').at(-1),role:'Child',age:0,bond:100});award('Proud Parent')}))relationships()}
@@ -451,7 +455,15 @@ function escapePuzzle(){let next=random(1,3),now=next===1?3:next-1;show('Escape 
 function royalty(){show('Royalty',()=>intro('crown',state.royal?'A royal life':'A crown of your own','Royal characters receive £150,000 each year.')+button('crown',state.royal?'Abdicate':'Begin a royal chapter','Change your royal status',()=>{if(action('My royal status changed.',{Happiness:5},0,'royalty',1,18,()=>state.royal=!state.royal))royalty()})+(state.royal?activity('people','Royal duties','£1,000 · happiness +10','I supported a local charity.',{Happiness:10},1000,'royal-duty',18):''),activities)}
 function vampire(){show('Vampire life',()=>intro('moon','After dark','Vampires do not die of old age, but can still die when health reaches zero.')+button('moon',state.mode==='Vampire'?'Become mortal':'Become a vampire','Change your supernatural identity',()=>{if(action('I changed my supernatural identity.',{Happiness:10},0,'vampire',1,18,()=>state.mode=state.mode==='Vampire'?null:'Vampire'))vampire()})+(state.mode==='Vampire'?activity('moon','Night flight','Free · health +10','I flew over the sleeping city.',{Health:10,Happiness:6},0,'night-flight',18)+activity('medical','Supernatural blood bank','£100 · health +20','I visited a supernatural blood bank.',{Health:20},100,'blood',18):''),activities)}
 function magic(){show('Magic',()=>intro('spark','Your magical legacy','Witchcraft '+state.magic+'% · '+state.spells.length+' spells learned')+button('sun','Join a coven','£200 · begin training',()=>{if(state.coven){notify('You already belong to a coven.');return}if(action('I joined the Moonlight Coven.',{Happiness:6},200,'coven',1,13,()=>state.coven=true))magic()})+button('book','Learn a spell','£100 · improve witchcraft',()=>{if(!state.coven){notify('Join a coven first.');return}if(action('I studied magic.',{Smarts:3},100,'magic-train',3,13,()=>{state.magic=clamp(state.magic+random(8,15));const spells=['Healing Light','Joyful Spark','Lucky Charm','Moon Shield','Whispering Wind','Bloom','Night Vision','Starlight'];if(state.spells.length<spells.length)state.spells.push(spells[state.spells.length])}))magic()})+button('medical','Brew a potion','£150 · health +12',()=>{if(!state.coven){notify('Join a coven first.');return}action('I brewed a restorative potion.',{Health:12},150,'potion',1,13)})+button('spark','Cast a spell','Happiness +8',()=>{if(!state.spells.length){notify('Learn a spell first.');return}action('I cast '+pick(state.spells)+'.',{Happiness:8},0,'spell',1,13)})+button('crown','Supreme trial','Requires 80% witchcraft',()=>{if(state.magic<80){notify('Train witchcraft to 80%.');return}action('I became Supreme of my coven.',{Happiness:20},0,'supreme',1,18,()=>award('Master of Magic'))}),activities)}
-function die(reason){state.alive=false;state.deathReason=reason;state.ribbon=state.prison?'Jailbird':state.fame>=50?'Famous':worth()>=1000000?'Rich':state.people.filter(p=>p.role==='Child').length>=3?'Family':state.age>=100?'Geriatric':state.degree?'Academic':'A Life Lived';log('I died at age '+state.age+' from '+reason+'.');render();obituary()}
+function confirmEndLife(){
+  if(!living())return;
+  show('End this life?',()=>intro('memory',state.name,'This ends your current character’s story. You can review the life, start a new one, or continue as a child if you have one.')+
+    button('exit','Keep playing','Return to the menu',menu)+
+    button('memory','End this life','Finish this character’s life now',()=>{
+      if(state.alive)die('life ended by player');
+    }),menu);
+}
+function die(reason){state.alive=false;state.deathReason=reason;state.ribbon=state.prison?'Jailbird':state.fame>=50?'Famous':worth()>=1000000?'Rich':state.people.filter(p=>p.role==='Child').length>=3?'Family':state.age>=100?'Geriatric':state.degree?'Academic':'A Life Lived';log(reason==='life ended by player'?'My life ended at age '+state.age+'.':'I died at age '+state.age+' from '+reason+'.');render();obituary()}
 function obituary(){show('A life remembered',()=>intro('memory',state.name,state.age+' years · '+state.ribbon+' · net worth '+cash(worth()))+button('edit','Continue as a child','Inherit a share of your estate',()=>{const children=state.people.filter(p=>p.role==='Child');if(!children.length){notify('There are no children to inherit your legacy.');return}const heir=children[0],inheritance=Math.round(worth()/children.length),generation=state.generation+1,country=state.country,old=state.name;state=fresh(heir.name,country,'Non-binary',heir.age);state.money=inheritance;state.generation=generation;state.log=[{age:heir.age,lines:['I inherited '+cash(inheritance)+' from '+old+'. A new generation begins.']}];award('A New Generation');close();render()})+button('baby','New life','Start a new story',newLife)+button('book','Review my story','Read the life journal',close),menu)}
 function exportSave(){const url=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='LifeBit-save.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);notify('Save exported')}
 function importSave(){const input=document.createElement('input');input.type='file';input.accept='.json';input.onchange=async()=>{try{const data=JSON.parse(await input.files[0].text());if(!data||data.version!==2||typeof data.name!=='string'||!Object.hasOwn(countries,data.country)||!Number.isInteger(data.age)||data.age<0||!Number.isFinite(data.money)||!data.stats)throw Error();const base=fresh();for(const field of ['people','assets','investments','businesses','log','achievements','rivals'])if(!Array.isArray(data[field]))throw Error();for(const k of Object.keys(base.stats))if(!Number.isFinite(data.stats[k]))throw Error();if(!data.creator?.youtube||!data.creator?.stream||!data.military||!data.killer||!data.police||!data.guard||!data.used||!data.skills||!Array.isArray(data.spells))throw Error();for(const y of data.log)if(!Number.isFinite(y.age)||!Array.isArray(y.lines)||y.lines.some(t=>typeof t!=='string'))throw Error();for(const p of data.people)if(typeof p.name!=='string'||!Number.isFinite(p.age)||!Number.isFinite(p.bond))throw Error();for(const a of [...data.assets,...data.investments,...data.businesses])if(!Number.isFinite(a.value))throw Error();state=normalizeLife({...base,...data});for(const k of Object.keys(base.stats))state.stats[k]=clamp(state.stats[k]);eventOpen=false;close();render();notify('Save restored')}catch{notify('This is not a valid LifeBit save.')}};input.click()}
@@ -765,38 +777,94 @@ const accessoryColors = {
   black:['Black','#283243'], gold:['Gold','#d89e2d'], silver:['Silver','#bccadc'],
   rose:['Rose gold','#c98479'], blue:['Blue','#4a81cf'], red:['Red','#b94a5b']
 };
-const frontCap='M35 57V45C35 25 48 16 64 16S93 28 93 48V57L86 52V43C77 46 67 45 60 41C55 48 47 51 42 51V58Z';
-const taperSides='M34 63L34 47L42 46V60L38 63ZM94 63V47L86 46V60L90 63Z';
-const curlDots=(points, fill='currentColor')=>points.map(([cx,cy,r])=>'<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="'+fill+'"/>').join('');
-const hairstyleArt = {
+const hairShape = d => '<path d="'+d+'" fill="currentColor"/>';
+const hairLines = (d, width=1, opacity=.24) => '<path d="'+d+'" fill="none" stroke="#fff" stroke-width="'+width+'" stroke-linecap="round" opacity="'+opacity+'"/>';
+function texturedStrands(paths,width,kind='braid'){
+  return paths.map(d=>'<path d="'+d+'" stroke="#171019" stroke-opacity=".64" stroke-width="'+(width+1.6)+'"/>'+
+    '<path d="'+d+'" stroke="currentColor" stroke-width="'+width+'"/>'+
+    '<path d="'+d+'" stroke="#fff" stroke-opacity=".37" stroke-width="'+(width*.50)+'" stroke-dasharray="'+
+      (kind==='loc'?'1 1.4':kind==='twist'?'2 1.7':'0.85 1.25')+'"/>').join('');
+}
+const coils=(points,opacity=1)=>'<g fill="currentColor" opacity="'+opacity+'">'+points.map(([x,y,r])=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'"/>').join('')+'</g>';
+const lowTemple='M36 43l8 3-1 9-2 5-5 2v-8Zm56 0-8 3 1 9 2 5 5 2v-8Z';
+const midTemple='M35 37l12 3-3 16-5 7-4-1Zm58 0-12 3 3 16 5 7 4-1Z';
+const sharpFringe='M36 46V38q0-22 28-22t28 22v8l-7 3v-8H43v8Z';
+const straightBackPaths=['M38 46Q36 35 47 26','M45 42Q42 27 53 19','M52 41Q48 24 58 16','M60 40Q57 22 62 15','M68 40Q71 22 66 15','M76 41Q80 24 70 16','M83 42Q86 27 75 19','M90 46Q92 35 81 26'];
+const boxPathsLeft=['M34 36Q27 45 28 62T24 110','M38 34Q34 45 34 63T31 113','M44 36Q40 47 40 65T39 112','M49 37Q44 43 44 54Q45 67 43 77','M54 39Q51 45 50 55'];
+const boxPathsRight=['M94 36Q101 45 100 62T104 110','M90 34Q94 45 94 63T97 113','M84 36Q88 47 88 65T89 112','M79 37Q84 43 84 54Q83 67 85 77','M74 39Q77 45 78 55'];
+function strands(paths,width,kind){return '<g fill="none" stroke-linecap="round">'+texturedStrands(paths,width,kind)+'</g>'}
+const hairstyleArt={
   bald:{name:'Bald'},
-  buzz:{name:'Buzz cut',front:'<path fill="currentColor" d="M35 57V46a29 29 0 0 1 58 0v11l-7-3V45c-11-10-33-10-44 0v9Z"/>'},
-  lowTaper:{name:'Low taper fade',front:'<path fill="currentColor" opacity=".48" d="'+taperSides+'"/><path fill="currentColor" d="M36 51V41c0-17 12-24 28-24 17 0 28 9 28 25v9l-8-4v-4H44v4Z"/>'},
-  midTaper:{name:'Mid taper fade',front:'<path fill="currentColor" opacity=".33" d="'+taperSides+'"/><path fill="currentColor" d="M35 45V38c0-15 13-24 29-24 18 0 29 10 29 26v5l-10-5H45Z"/><path d="M41 42v9m46-9v9" stroke="currentColor" opacity=".55" stroke-width="3"/>'},
-  highFade:{name:'High fade',front:'<path fill="currentColor" opacity=".24" d="'+taperSides+'"/><path fill="currentColor" d="M37 39V23q27-18 54 0v16l-10-3H47Z"/>'},
-  afro:{name:'Rounded afro',back:'<path d="M31 78C22 79 15 70 18 60C8 55 12 41 20 37C16 29 23 19 31 18C32 9 43 6 51 10C56 2 69 3 75 9C84 5 94 11 96 18C104 19 111 27 107 36C118 42 117 55 110 60C114 70 105 80 96 78Z" fill="currentColor"/>',front:'<path fill="currentColor" d="M28 44q8-16 36-16t36 16l-10 6-7-5-9 2-9-4-10 4-9-2-8 5Z"/>'},
-  afroTaper:{name:'Afro taper',front:curlDots([[41,35,11],[47,24,12],[59,20,12],[72,20,13],[83,25,12],[88,35,10],[63,32,12]])+'<path fill="currentColor" opacity=".42" d="'+taperSides+'"/>'},
-  curls:{name:'Curly top',front:curlDots([[40,42,8],[45,30,9],[55,24,10],[66,23,10],[78,26,10],[86,34,9],[89,43,7],[58,34,10],[73,36,10]])+'<path fill="currentColor" opacity=".5" d="'+taperSides+'"/>'},
-  twists:{name:'Two-strand twists',front:'<path fill="currentColor" d="'+frontCap+'"/><g fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round"><path d="M42 32c-10 6 4 12-6 19s3 12-3 20m15-44c-9 7 8 13-1 22s4 11-1 17m12-42c-9 8 7 13 0 22s4 10 1 15m9-36c7 8-5 13 2 22s-4 9-1 15m10-36c7 8-5 15 3 23s-4 9 0 15m6-32c8 8-2 12 5 20s-2 10 2 17"/></g>'},
-  locs:{name:'Shoulder-length locs',back:'<path fill="currentColor" d="M31 37q4-23 33-23t33 23l9 61-11 2-6-16-2 18h-9l-3-21-18 1-4 20h-8l-2-18-6 15-12-2Z"/>',front:'<path fill="currentColor" d="'+frontCap+'"/><path stroke="currentColor" stroke-width="6" stroke-linecap="round" fill="none" d="m39 34-7 35 1 23m13-64-7 29m45-30 7 35 1 20m-2-41 8 25 3 24"/>'},
-  cornrows:{name:'Cornrows',front:'<path fill="currentColor" opacity=".44" d="'+taperSides+'"/><path stroke="currentColor" stroke-width="4" fill="none" stroke-linecap="round" d="M35 52q0-29 21-33M44 47q1-27 16-30m-6 29q0-24 10-31m1 30V16m10 29q-1-23-7-28m15 31q0-24-11-30m21 34q-1-28-17-32"/>'},
-  braids:{name:'Box braids',back:'<path fill="currentColor" d="M31 36q8-23 33-23t33 23l8 56-15 13-7-24H44l-6 24-15-12Z"/>',front:'<path fill="currentColor" d="'+frontCap+'"/><g stroke="currentColor" fill="none" stroke-width="4" stroke-linecap="round"><path d="m44 29-9 32-1 42m14-67-4 26-2 36m43-69 9 32 1 42M80 36l4 26 2 36"/></g><path d="M35 87h7m45 2h8" stroke="#d29959" stroke-width="3"/>'},
-  waves:{name:'360 waves',front:'<path fill="currentColor" d="M35 53v-9C35 26 48 19 64 19s29 8 29 25v9l-8-5H43Z"/><path d="M43 39q9-11 21-8t21 6m-37 5q9-6 17-4l15 4m-29-11q12-5 23-1" fill="none" stroke="#fff" opacity=".33" stroke-width="1.5"/>'},
-  sidePart:{name:'Side part',front:'<path fill="currentColor" d="M34 59v-16c0-20 14-28 30-28s30 11 30 31v12l-8-4V43c-8-2-16-8-21-15-8 12-14 15-24 19v10Z"/><path d="M65 27q-8 15-23 18" fill="none" stroke="#fff" opacity=".3" stroke-width="2"/>'},
-  longStraight:{name:'Long straight hair',back:'<path fill="currentColor" d="M29 52c0-25 12-39 35-39s35 14 35 39l4 45-18 4-9-22H49l-7 23-16-5Z"/>',front:'<path fill="currentColor" d="M31 72V49c0-22 13-35 33-35s33 13 33 35v23l-9-9V49Q74 42 64 27Q54 42 40 49v14Z"/>'},
-  bob:{name:'Bob cut',back:'<path fill="currentColor" d="M30 40q3-26 34-26t34 26l5 43q-10 9-28 1H52q-17 8-27-1Z"/>',front:'<path fill="currentColor" d="M31 70V45q0-28 33-28t33 28v25l-8-7-2-19q-13 4-27-11-7 13-19 16l-2 14Z"/>'},
-  bun:{name:'Top bun',back:'<circle cx="64" cy="17" r="13" fill="currentColor"/>',front:'<path fill="currentColor" d="M35 58V46c0-16 12-25 29-25s29 9 29 25v12l-8-6v-6q-13-5-21-15-8 10-21 15v7Z"/>'},
-  mullet:{name:'Modern mullet',back:'<path d="M31 42q4-26 33-26t33 26l7 45-14 9-12-14-30 0-12 14-12-9Z" fill="currentColor"/>',front:'<path fill="currentColor" d="M34 54V35c0-11 13-19 30-19 15 0 31 10 31 23v13l-10-8q-13 1-21-9-8 13-23 10v10Z"/>'}
+  buzz:{name:'Buzz cut',front:hairShape('M37 54V45a27 25 0 0 1 54 0v9l-6-4v-6C76 33 52 33 43 44v6Z')+hairLines('M42 38q22-19 44 0m-42-4 2 3m6-8 2 3m7-5 1 3m9-3-1 3m9 0-2 3',.85)},
+  lowTaper:{name:'Low taper fade',front:'<g opacity=".36">'+hairShape(lowTemple)+'</g>'+hairShape('M35 49V38q0-20 29-20t29 20v11h-5l-2-9H42l-2 9Z')+hairLines('M42 28q19-12 41-1m-45 23 3 3m46 0 3-3',1.2)},
+  midTaper:{name:'Mid taper fade',front:'<g opacity=".34">'+hairShape(midTemple)+'</g>'+hairShape('M35 42l1-6q0-18 28-20 23 0 28 17l1 9-8 2-2-9H45l-2 9Z')+hairLines('M38 44l5 2m-5 3 4 2m44-5 4-2m-3 7 3-2m-45-22q18-10 36-1',1.1)},
+  highFade:{name:'High fade',front:'<g opacity=".23">'+hairShape(midTemple)+'</g>'+hairShape('M37 37V25Q41 11 64 11t27 14v12l-10-4H47Z')+hairLines('M44 22q21-12 40 1m-45 19h5m40 0h5',1.1)},
+  afro:{name:'Rounded afro',back:hairShape('M33 82q-8 6-13-2-8-2-8-11-7-7-3-16-4-10 3-16-1-11 7-15 2-10 12-11 6-9 16-6 7-7 17-3 9-4 17 3 10-3 16 6 10 1 12 11 8 4 7 15 7 6 3 16 4 9-3 16 0 9-8 11-5 8-13 2Z'),front:hairShape('M26 53q0-25 38-26t38 26l-9 7-7-10-8 1-7-7-7 3-7-3-7 7-8-1-7 10Z')+hairLines('M22 38q0-10 10-12m3-8q6-8 15-5m8-3q8-4 15 1m8 3q12 0 14 9m6 1q8 4 8 14m-91 8q-4 5-2 12m93-10q4 4 3 10m-82-5q12-16 33-15 21 0 35 15',1.6)},
+  afroTaper:{name:'Afro taper',front:'<g opacity=".32">'+hairShape(lowTemple)+'</g>'+coils([[40,33,10],[45,24,12],[55,18,12],[67,16,13],[79,20,12],[86,27,12],[89,36,9],[52,32,12],[64,31,15],[77,33,12]])+hairShape('M37 42q6-9 27-9t27 9v5H37Z')+hairLines('M43 29q1-8 9-8m6 5q2-9 10-9m6 3q8 0 10 8m-35 9q4-4 9-3m13 2q6-4 12 1',1.4)},
+  curls:{name:'Curly top',front:coils([[40,39,9],[40,29,8],[48,25,10],[56,29,11],[65,22,11],[76,26,11],[88,31,10],[89,42,7],[51,38,9],[66,35,11],[78,38,8]])+hairLines('M40 32c-6-8 8-13 9-5 1 6-9 6-8 1m11 9c-4-7 8-11 10-4 1 4-6 6-8 2m9-12c-1-8 12-8 12 0 0 5-8 5-8 1m12 11c-2-6 8-10 10-3 2 5-5 8-7 3m-43 2q1 6 7 4',1.65,.34)},
+  twists:{name:'Two-strand twists',front:hairShape('M36 42q0-23 28-23t28 23l-12 4-16-6-16 6Z')+strands(['M42 30q-11 6-8 15t-4 22','M49 25q-9 8-6 15t-3 23','M56 23q-6 8-3 17t-2 19','M64 23q5 8 0 16t1 14','M73 24q-1 8 4 16t-1 21','M81 28q2 9 6 15t1 23','M87 34q7 5 7 16t5 17'],5.1,'twist')},
+  locs:{name:'Shoulder-length locs',back:strands(['M39 30C25 41 34 71 25 105','M46 22C34 49 42 78 34 114','M53 21C44 44 43 76 42 107','M89 30C103 41 94 71 103 105','M82 22C94 49 86 78 94 114','M75 21C84 44 85 76 86 107'],7.5,'loc'),front:hairShape('M35 44q0-27 29-27t29 27l-13 4-16-9-17 9Z')+strands(['M45 27q-12 9-8 31t-4 30','M52 24q-9 10-9 25t-1 22','M84 28q10 12 6 31t5 30','M76 25q9 10 9 25t1 23'],6.7,'loc')},
+  cornrows:{name:'Cornrows',front:'<path d="M35 47Q35 15 64 15t29 32l-7 4V43q-22-9-44 0v8Z" fill="var(--portrait-scalp)"/>'+strands(straightBackPaths,3.55)+hairLines('M42 44Q39 31 48 23m3 19Q46 27 55 20m3 20Q54 26 60 18m4 22V18m6 22q4-14-2-22m9 24q4-15-4-22m12 24q3-13-6-21',.8,.34)},
+  braids:{name:'Box braids',back:strands([boxPathsLeft[0],boxPathsLeft[1],boxPathsRight[0],boxPathsRight[1], 'M36 29Q23 44 23 72l-3 28','M92 29Q105 44 105 72l3 28'],5.7),front:'<path d="M34 45Q33 16 64 16t30 29l-13 7q-8-14-17-14T47 52Z" fill="var(--portrait-scalp)"/>'+
+    hairShape('M39 36 42 27 50 24 48 35Zm12-2 2-12 9-2v13Zm15-1V20l9 2 2 12Zm14 2-2-11 8 3 3 9Z')+
+    '<path d="M64 19v18M44 26l9 4m31-4-9 4m-28 7 8 4m26-4-8 4" fill="none" stroke="var(--portrait-scalp)" stroke-width="1.7"/>'+
+    strands([...boxPathsLeft.slice(2),...boxPathsRight.slice(2)],5)+
+    '<path d="M38 100l2 0m48 0h2m-61 3h3m64 0h3" stroke="#d4a169" stroke-width="2.2" stroke-linecap="round"/>'},
+  waves:{name:'360 waves',front:hairShape('M36 52v-8q0-25 28-25t28 25v8l-7-4H43Z')+hairLines('M41 43q9-15 23-10 15 5 23 3m-43 3q8-15 22-11 11 4 18 4m-34 0q5-10 20-7m-24 18q8-9 20-5t17 2m-31 5q8-5 17-3t10 1',1.25,.42)},
+  sidePart:{name:'Side part',front:hairShape('M33 56V44q0-26 27-28 34-3 35 29v11l-9-5v-7q-17 0-27-13-4 11-18 16v5Z')+hairLines('M60 27q8 11 23 12m-26-9q-4 8-12 11m18-17q8 9 20 10',1.4,.36)},
+  longStraight:{name:'Long straight hair',back:hairShape('M30 46q0-32 34-32t34 32l10 61-29 4-4-28H53l-4 28-29-4Z')+hairLines('M34 66l-8 37m15-24-5 27m58-41 8 40m-15-25 6 26',1.4,.25),front:hairShape('M32 79V47q0-33 32-33t32 33v32l-8-8V48Q70 41 64 26q-6 15-24 22v23Z')+hairLines('M61 23q-7 14-20 21m26-21q7 14 20 21',1.5,.26)},
+  bob:{name:'Blunt bob',back:hairShape('M31 45q0-30 33-30t33 30l4 47q-15 8-29 3H54q-15 5-27-3Z'),front:hairShape('M31 82V47q0-30 33-30t33 30v35l-11 3V52Q69 49 56 35L42 51v34Z')+hairLines('M35 53v27m58-27v27M57 30q13 13 29 17',1.3,.3)},
+  bun:{name:'Top bun',back:'<circle cx="65" cy="14" r="12" fill="currentColor"/>'+hairLines('M58 11q6-6 13 0m-13 5q6-5 13 0',1.2),front:hairShape('M36 54V43c0-15 14-22 28-22s28 7 28 22v11l-8-7v-5q-10-4-20-12-10 8-20 12v5Z')+hairLines('M43 39q5-12 20-15m22 15q-5-12-20-15',1.1,.36)},
+  mullet:{name:'Modern mullet',back:hairShape('M34 45q0-23 30-23t30 23l5 21-3 6 10 20-8 3-6-4-5 12-9-7-14-12-14 12-9 7-5-12-6 4-8-3 10-20-3-6Z')+hairLines('M33 88l8-15m54 15-8-15',1.1),front:'<g opacity=".28">'+hairShape(midTemple)+'</g>'+hairShape('M36 43l-1-7 7-8-3-4 13-5 7-6 9 4 9-1 9 7 7 4-1 14-9 3-11-8-8 5-8-5-11 8Z')+hairLines('M44 35q9-8 17-7m8-5q10 2 16 11',1.35,.29)}
 };
 const faceShapes={oval:['Oval','M38 49C38 33 48 28 64 28S90 33 90 49v22c0 15-13 27-26 27S38 86 38 71Z'], round:['Round','M36 52C36 34 48 28 64 28S92 34 92 52v18a28 25 0 0 1-56 0Z'], square:['Square','M38 48c0-15 11-20 26-20s26 5 26 20v28q0 11-12 18l-14 4-14-4q-12-7-12-18Z']};
+const beardEdge='M41 65Q43 77 49 81Q54 80 58 76H70Q74 80 79 81Q85 77 87 65V77Q85 91 75 98Q64 107 53 98Q43 91 41 77Z';
+const moustache='M51 76Q53 70 60 71l4 2 4-2q7-1 9 5-5 2-13-1-8 3-13 1Z';
+const mouthCut='M56 81q8 3 16 0';
+const stubble=Array.from({length:9},(_,row)=>Array.from({length:19},(_,column)=>{
+  const x=43+column*2.3+(row%2?1:0), y=72+row*2.6;
+  const jaw=((x-64)/22)**2+((y-73)/23)**2<=1;
+  return jaw&&(Math.abs(x-64)>8||y>84)?'<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+(.45+(row+column)%3*.10)+'"/>':'';
+}).join('')).join('');
 const beardArt={
   none:['Clean-shaven',''],
-  stubble:['Stubble','<path d="M42 74q3 18 22 23 19-5 22-23l-10 9-12 2-12-2Z" fill="currentColor" opacity=".35"/>'],
-  goatee:['Goatee','<path d="M57 80q7 6 14 0l2 12-9 6-9-6Z" fill="currentColor"/>'],
-  beard:['Full beard','<path d="M39 62l7 8 4 10 8-3 6 5 6-5 8 3 4-10 7-8v19c-4 11-14 20-25 21-11-1-21-10-25-21Z" fill="currentColor"/>'],
-  moustache:['Moustache','<path fill="currentColor" d="M53 78q0-8 11-6 11-2 11 6-5 2-11-1-6 3-11 1Z"/>'],
-  chinstrap:['Chinstrap','<path d="M40 66v9q2 16 24 24 22-8 24-24v-9" fill="none" stroke="currentColor" stroke-width="4"/>']
+  stubble:['Stubble','<g fill="currentColor" opacity=".60">'+stubble+'</g>'],
+  goatee:['Goatee',hairShape(moustache)+hairShape('M56 84q8 5 16 0l2 7q-1 8-10 10-9-2-10-10Z')+hairLines('M61 91l1 5m4-5v5',.8,.38)],
+  beard:['Full beard',hairShape(beardEdge)+hairShape(moustache)+hairLines('M47 79q1 9 7 13m3-7q1 8 5 14m7-12-2 12m13-18q-2 9-8 13',1,.30)+hairLines(mouthCut,1.5,.78)],
+  moustache:['Moustache',hairShape(moustache)+hairLines('M55 74l6-1m6 0 6 1',.75,.32)],
+  chinstrap:['Chinstrap','<path d="M41 63v10q1 14 12 21l11 4 11-4q11-7 12-21V63" fill="none" stroke="currentColor" stroke-width="3.3" stroke-linecap="round"/>'],
+  boxed:['Short boxed beard',hairShape('M42 70l7 9 8-2 7 4 7-4 8 2 7-9v10q-1 12-13 17H55q-12-5-13-17Z')+hairShape(moustache)+hairLines(mouthCut,1.3,.78)]
 };
+function blendPortraitColour(from,to,amount){
+  if(amount<=0)return from;
+  const component=offset=>Math.round(parseInt(from.slice(offset,offset+2),16)*(1-amount)+parseInt(to.slice(offset,offset+2),16)*amount).toString(16).padStart(2,'0');
+  return '#'+[1,3,5].map(component).join('');
+}
+function portraitAge(age){
+  if(age<4)return {scale:.89,x:7,y:12,eyes:3.7,mouth:'M59 80q5 4 10 0',baby:true,facialHair:false,gray:0,lines:''};
+  if(age<10)return {scale:.94,x:4,y:8,eyes:3.25,mouth:'M57 80q7 5 14 0',baby:false,facialHair:false,gray:0,lines:''};
+  if(age<18)return {scale:.975,x:1.6,y:3,eyes:2.95,mouth:'M56 80q8 5 16 0',baby:false,facialHair:age>=14,gray:0,lines:''};
+  const lines=age>=65?'M49 47q15-3 30 0m-26-4q11-2 22 0M42 63l4-2m-3 5 5-2m38-1-4-2m3 5-5-2M51 75q-2 5 0 9m26-9q2 5 0 9':age>=48?'M50 47q14-3 28 0m-34 17 4-2m36 2-4-2':'';
+  return {scale:1,x:0,y:0,eyes:age>=65?2.45:2.7,mouth:'M56 80q8 5 16 0',baby:false,facialHair:true,gray:age<48?0:Math.min(.86,(age-43)/61),lines};
+}
+function relativeLook(person){
+  const seed=[...String(person.name)].reduce((n,c)=>(Math.imul(n,31)+c.codePointAt(0))>>>0,17);
+  const pickFrom=(items,offset)=>items[(seed>>>offset)%items.length];
+  const styles=Object.keys(hairstyleArt).filter(style=>style!=='bald');
+  return {looks:42+seed%55, appearance:cleanAppearance(person.appearance||{
+    skin:pickFrom(Object.keys(skinTones),3), face:pickFrom(Object.keys(faceShapes),6),
+    hair:pickFrom(styles,9), hairColor:pickFrom(['black','brown','chestnut','auburn'],12),
+    glasses:seed%5===0?pickFrom(['round','square','aviator'],15):'none',
+    facialHair:person.role==='Father'?pickFrom(['none','stubble','boxed','beard'],17):'none',
+    earrings:seed%4===0?'studs':'none'
+  })};
+}
+function personPortrait(person){
+  return person.role==='Pet'?gameIcon('paw'):avatarArt(relativeLook(person).appearance,person.age);
+}
+function personIntro(person,description){
+  return '<div class="intro person-intro"><div class="person-portrait">'+personPortrait(person)+'</div><h3>'+safe(person.name)+'</h3>'+safe(description)+'</div>';
+}
 const glassesArt={
   none:['None',''],
   round:['Round frames','<circle cx="51" cy="59" r="9"/><circle cx="77" cy="59" r="9"/>'],
@@ -831,22 +899,27 @@ function cleanAppearance(value){
     return [field,typeof selected==='string'&&Object.hasOwn(options,selected)?selected:defaultValue];
   }));
 }
-function avatarArt(value){
-  const a=cleanAppearance(value), [,skin,shade]=skinTones[a.skin], [,hair]=hairColors[a.hairColor], [,frames]=accessoryColors[a.frames], [,metal]=accessoryColors[a.metal];
-  const style=hairstyleArt[a.hair];
-  return '<svg class="portrait-svg" viewBox="0 0 128 128" aria-hidden="true" focusable="false">'+
+function avatarArt(value,age=state.age){
+  const a=cleanAppearance(value), m=portraitAge(age), [,skin,shade]=skinTones[a.skin];
+  const hair=blendPortraitColour(hairColors[a.hairColor][1],'#b9bfca',m.gray);
+  const frames=accessoryColors[a.frames][1],metal=accessoryColors[a.metal][1];
+  const style=hairstyleArt[a.hair], face=faceShapes[m.baby?'round':a.face][1];
+  return '<svg class="portrait-svg" viewBox="0 0 128 128" aria-hidden="true" focusable="false" style="--portrait-scalp:'+skin+'">'+
     '<rect width="128" height="128" rx="26" fill="#dfeefa"/><circle cx="99" cy="33" r="29" fill="#edf6ff"/>'+
+    '<g transform="translate('+m.x+' '+m.y+') scale('+m.scale+')">'+
     '<g color="'+hair+'">'+(style.back||'')+'</g>'+
-    '<path d="M17 128v-8q2-22 31-24h32q29 2 31 24v8Z" fill="#24577e"/>'+
+    '<path d="M17 143v-23q2-22 31-24h32q29 2 31 24v23Z" fill="'+(m.baby?'#5d8faf':'#24577e')+'"/>'+
     '<path d="M54 87h20v13q-10 10-20 0Z" fill="'+skin+'" stroke="'+shade+'" stroke-width="1.1"/>'+
     '<ellipse cx="38" cy="64" rx="6" ry="9" fill="'+skin+'" stroke="'+shade+'"/><ellipse cx="90" cy="64" rx="6" ry="9" fill="'+skin+'" stroke="'+shade+'"/>'+
-    '<path d="'+faceShapes[a.face][1]+'" fill="'+skin+'" stroke="'+shade+'" stroke-width="1.15"/>'+
-    '<path d="M46 53q5-3 11 0m14 0q6-3 11 0" fill="none" stroke="'+hair+'" stroke-width="2.2" stroke-linecap="round"/>'+
-    '<circle cx="52" cy="59" r="2.65" fill="#222333"/><circle cx="76" cy="59" r="2.65" fill="#222333"/>'+
-    '<path d="m64 61-3 9 5 1m-10 9q8 5 16 0" fill="none" stroke="'+shade+'" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>'+
-    '<g color="'+hair+'">'+beardArt[a.facialHair][1]+(style.front||'')+'</g>'+
+    '<path d="'+face+'" fill="'+skin+'" stroke="'+shade+'" stroke-width="1.15"/>'+
+    (m.baby?'<g fill="#e27575" opacity=".32"><ellipse cx="46" cy="71" rx="5" ry="3"/><ellipse cx="82" cy="71" rx="5" ry="3"/></g>':'')+
+    '<path d="M46 53q5-3 11 0m14 0q6-3 11 0" fill="none" stroke="'+hair+'" stroke-width="'+(m.baby?1.35:2.2)+'" stroke-linecap="round"/>'+
+    '<circle cx="52" cy="59" r="'+m.eyes+'" fill="#222333"/><circle cx="76" cy="59" r="'+m.eyes+'" fill="#222333"/>'+
+    '<path d="m64 61-3 9 5 1 '+m.mouth+'" fill="none" stroke="'+shade+'" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>'+
+    (m.lines?'<path d="'+m.lines+'" fill="none" stroke="'+shade+'" stroke-width="1.1" opacity=".75" stroke-linecap="round"/>':'')+
+    '<g color="'+hair+'">'+(m.facialHair?beardArt[a.facialHair][1]:'')+(style.front||'')+'</g>'+
     (a.glasses==='none'?'':'<g color="'+frames+'" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">'+glassesArt[a.glasses][1]+'<path d="M60 58q4-3 8 0m-28-2-4-2m52 2 4-2"/></g>')+
-    '<g color="'+metal+'">'+earringArt[a.earrings][1]+necklaceArt[a.necklace][1]+'</g></svg>';
+    '<g color="'+metal+'">'+earringArt[a.earrings][1]+necklaceArt[a.necklace][1]+'</g></g></svg>';
 }
 function appearanceControls(value, onboarding=false){
   const a=cleanAppearance(value);
@@ -857,9 +930,11 @@ function appearanceControls(value, onboarding=false){
       return '<div><label for="'+id+'">'+label+'</label><select id="'+id+'" data-appearance="'+key+'">'+
         Object.entries(options).map(([v,entry])=>'<option value="'+v+'"'+(v===a[key]?' selected':'')+'>'+(entry.name||entry[0])+'</option>').join('')+'</select></div>';
     }).join('')+'</div></fieldset>').join('');
-  const portrait='<div class="appearance-preview"><div data-avatar-preview role="img" aria-label="Character preview">'+avatarArt(a)+'</div></div>';
+  const age=onboarding?1:state.age;
+  const note=age<14?'<p class="appearance-age-note">Facial hair becomes visible at age 14.</p>':'';
+  const portrait='<div class="appearance-preview"><div data-avatar-preview role="img" aria-label="Character preview">'+avatarArt(a,onboarding?1:state.age)+'</div></div>';
   return '<section class="appearance-controls" aria-label="Appearance">'+portrait+
-    (onboarding?'<details><summary>Customise appearance</summary>'+fields+'</details>':fields)+'</section>';
+    (onboarding?'<details><summary>Customise appearance</summary>'+note+fields+'</details>':note+fields)+'</section>';
 }
 function readAppearance(form){
   return cleanAppearance(Object.fromEntries(Array.from(form.querySelectorAll('[data-appearance]'),control=>[control.dataset.appearance,control.value])));
@@ -879,7 +954,7 @@ document.addEventListener('change',event=>{
   if(event.target.id==='newBackground')$('originDetail').textContent=backgrounds[event.target.value].description;
   if(event.target.matches('[data-appearance]')){
     const form=event.target.form, preview=form?.querySelector('[data-avatar-preview]');
-    if(preview)preview.innerHTML=avatarArt(readAppearance(form));
+    if(preview)preview.innerHTML=avatarArt(readAppearance(form),form.id==='newLifeForm'?1:state.age);
   }
 });
 const editable = element => element?.closest?.('input, textarea, [contenteditable="true"]');
